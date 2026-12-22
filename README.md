@@ -16,6 +16,7 @@ src/main/java/br/edu/iff/telerin/
     EstrategiaErros.java  mensagens de erro sintático em português
     ArvoreSintatica.java  imprime a árvore sintática
     ast/                  nós da árvore sintática abstrata (docs/ast_nos.md)
+    semantica/            tipos, símbolos e escopos (docs/regras_semanticas.md)
 src/main/resources/exemplo.tel   exemplo usado sem argumentos
 testes/lexico/            testes da análise léxica
 testes/sintatico/         testes da análise sintática
