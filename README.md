@@ -15,6 +15,7 @@ src/main/java/br/edu/iff/telerin/
     ColetorErros.java     imprime os erros
     EstrategiaErros.java  mensagens de erro sintático em português
     ArvoreSintatica.java  imprime a árvore sintática
+    ast/                  nós da árvore sintática abstrata (docs/ast_nos.md)
 src/main/resources/exemplo.tel   exemplo usado sem argumentos
 testes/lexico/            testes da análise léxica
 testes/sintatico/         testes da análise sintática
@@ -22,10 +23,10 @@ testes/sintatico/         testes da análise sintática
 
 ## Compilar e executar
 
-Requisitos: JDK 20+ e Maven.
+Requisitos: JDK 21+ e Maven.
 
 ```bash
-mvn clean package
+mvn clean package                                                               # compila e roda os testes JUnit
 java -jar target/telerin.jar testes/sintatico/validos/03_funcoes.tel            # árvore indentada
 java -jar target/telerin.jar --lisp testes/sintatico/validos/03_funcoes.tel     # árvore em uma linha
 java -jar target/telerin.jar --tokens testes/lexico/validos/01_programa_ola.tel # só os tokens
