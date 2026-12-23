@@ -44,32 +44,32 @@ import java.util.List;
 // filhos, na ordem do texto. Os switches são exaustivos sobre as interfaces seladas, sem default:
 // um nó novo na AST quebra a compilação aqui em vez de passar em silêncio sem ser visitado.
 // Os nomes de uso (destino de atribuição, recurso, função chamada, vetor) também são devolvidos.
-final class Percurso {
+public final class Percurso {
 
     private Percurso() {
     }
 
     // Os corpos de todas as funções, depois minya e vola.
-    static List<Bloco> corpos(Programa programa) {
+    public static List<Bloco> corpos(Programa programa) {
         List<Bloco> corpos = new ArrayList<>(programa.funcoes().stream().map(Funcao::corpo).toList());
         corpos.add(programa.minya());
         corpos.add(programa.vola());
         return corpos;
     }
 
-    static List<No> nos(Bloco bloco) {
+    public static List<No> nos(Bloco bloco) {
         List<No> nos = new ArrayList<>();
         visitarBloco(bloco, nos);
         return nos;
     }
 
-    static List<No> nos(ItemBloco item) {
+    public static List<No> nos(ItemBloco item) {
         List<No> nos = new ArrayList<>();
         visitarItem(item, nos);
         return nos;
     }
 
-    static List<No> nos(Expressao expressao) {
+    public static List<No> nos(Expressao expressao) {
         List<No> nos = new ArrayList<>();
         visitarExpressao(expressao, nos);
         return nos;

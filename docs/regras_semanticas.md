@@ -35,11 +35,38 @@ enunciado, a passada, a mensagem e o teste. Formato dos diagnósticos:
 
 Os nomes de **parâmetros** ganham símbolo na assinatura e são conferidos quanto a `__` aqui;
 duplicata e sombreamento de parâmetro ficam para quando o corpo os declara no escopo da função.
+A passada de nomes completa é `ResolvedorCorpos.resolver(programa)`, que chama `ResolvedorNomes`.
 Nomes locais e variável do `para` usam `RegrasDeNomes.verificar` e
 `new ConversorDeTipos(...).converter(tipo, Uso.VARIAVEL_LOCAL)` (passada de nomes II). O vínculo
 `han` não tem tipo escrito: o símbolo é uma constante `canat_min` criada pela passada II, e só
 `RegrasDeNomes.verificar` se aplica ao nome. Para abrir o escopo de uma função, a passada II lê
 `ResultadoNomes.simbolosGlobais()` e os declara num `Escopo.global()`.
+
+## Passada de nomes: corpos, escopos de bloco e usos
+
+`ResolvedorCorpos.resolver(programa)` é a passada de nomes completa: roda a anterior e acrescenta os
+vínculos dos corpos. Se ela tiver erros, as demais passadas não rodam.
+
+| Regra | Seção | Passada | Mensagem | Teste |
+|---|---|---|---|---|
+| Todo nome usado foi declarado antes (e01) | 22.2 | nomes | `Não foi declarado: x` | `ResolvedorCorposTest` |
+| A variável só fica visível depois do seu inicializador | 22.2 | nomes | `Não foi declarado: x` | `ResolvedorCorposTest` |
+| Um nome por escopo; parâmetros e o bloco externo da função dividem um escopo (e02) | 22.2 | nomes | `Declaração duplicada: x` (na segunda) | `ResolvedorCorposTest` |
+| Nome local não repete nome visível de fora: global, recurso, função ou bloco externo (e30) | 22.2 | nomes | `Sombreamento proibido: x` | `ResolvedorCorposTest` |
+| A variável do `vola_delia` cobre condição, atualização e corpo e não existe depois do laço | 22.6 | nomes | `Não foi declarado: i` | `ResolvedorCorposTest` |
+| O nome do `han` é constante `canat_min` visível só no primeiro bloco | 22.4 | nomes | `Não foi declarado: b` | `ResolvedorCorposTest` |
+| Função e recurso não são valores | 18.2.6, 22.5 | nomes | `Categoria inadequada para valor: f` | `ResolvedorCorposTest` |
+| Só função ou procedimento se chama | 18.2.6 | nomes | `Categoria inadequada para chamada: x` | `ResolvedorCorposTest` |
+| Destino de `car_duimë`/`car_duinë`, recurso lido e argumento de capacidade são nomes de recurso | 10.4, 22.5 | nomes | `Categoria inadequada para recurso: x` | `ResolvedorCorposTest` |
+| Inicializador global só depende de globais anteriores | 22.2 | nomes | `Não foi declarado: a` | `ResolvedorCorposTest` |
+| Inicializador global não chama função | 22.1, 22.2 | nomes | `Chamada proibida em inicializador global: f` | `ResolvedorCorposTest` |
+| Largura, tipo e `__` valem também para locais (e06, e17, e18) | 22.2, 22.3, 22.8 | nomes | as da tabela anterior | `ResolvedorCorposTest` |
+
+Decisões:
+
+- O valor inicial de recurso em `hauda` não passa por aqui: a seção 22.2 proíbe qualquer nome nele, e a
+  passada de recursos já diz isso com uma mensagem mais precisa que "Não foi declarado".
+- O alvo de uma atribuição só é ligado ao símbolo; se ele pode receber valor é regra de comandos.
 
 ## Passada de tipos I: expressões, constantes e faixas
 

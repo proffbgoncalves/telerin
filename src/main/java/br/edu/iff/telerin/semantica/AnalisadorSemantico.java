@@ -3,8 +3,12 @@ package br.edu.iff.telerin.semantica;
 import static java.util.Objects.requireNonNull;
 
 import br.edu.iff.telerin.ast.Programa;
-import br.edu.iff.telerin.semantica.nomes.ResolvedorNomes;
+import br.edu.iff.telerin.semantica.nomes.ResolvedorCorpos;
 import br.edu.iff.telerin.semantica.nomes.ResultadoNomes;
+import br.edu.iff.telerin.semantica.recursos.VerificadorRecursos;
+import br.edu.iff.telerin.semantica.tipos.VerificadorTipos;
+import java.util.ArrayList;
+import java.util.List;
 
 // Roda as passadas semânticas na ordem e junta os diagnósticos, por posição.
 // Com erro de nome para ali: as passadas seguintes exigem todos os nomes resolvidos.
@@ -15,7 +19,15 @@ public final class AnalisadorSemantico {
 
     public static ResultadoSemantico analisar(Programa programa) {
         requireNonNull(programa, "programa");
-        ResultadoNomes nomes = ResolvedorNomes.resolver(programa);
-        return new ResultadoSemantico(nomes, nomes.problemas());
+        ResultadoNomes nomes = ResolvedorCorpos.resolver(programa);
+        if (!nomes.semErrosDeNomes()) {
+            return new ResultadoSemantico(nomes, nomes.problemas());
+        }
+        List<Diagnostico> problemas = new ArrayList<>();
+        VerificadorTipos.Sessao sessao = VerificadorTipos.sessao(nomes);
+        sessao.verificarGlobais(programa);
+        problemas.addAll(new VerificadorRecursos().verificar(programa, nomes, sessao).problemas());
+        problemas.addAll(sessao.resultado().problemas());
+        return new ResultadoSemantico(nomes, problemas);
     }
 }
