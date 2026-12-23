@@ -40,3 +40,56 @@ Nomes locais e variável do `para` usam `RegrasDeNomes.verificar` e
 `han` não tem tipo escrito: o símbolo é uma constante `canat_min` criada pela passada II, e só
 `RegrasDeNomes.verificar` se aplica ao nome. Para abrir o escopo de uma função, a passada II lê
 `ResultadoNomes.simbolosGlobais()` e os declara num `Escopo.global()`.
+
+## Passada de tipos I: expressões, constantes e faixas
+
+A passada recusa rodar se a passada de nomes tiver erros (`IllegalStateException`) e usa os
+vínculos dela, sem procurar nomes de novo. O tipo e o valor constante de cada expressão saem de
+um único percurso (`Sessao.tipoDe(expressao, contexto)`); `verificar(Programa, ResultadoNomes)`
+cobre os inicializadores de constantes e de variáveis globais. Operandos com erro propagam
+`ERRO` sem nova mensagem (sem cascata). Os diagnósticos de operação binária (operador incompatível,
+divisão ou resto por zero e resultado fora da faixa) apontam o token do operador
+(`Binaria.posicaoOperador()`), não o início do operando esquerdo; os demais (literal, conversão, bits,
+duração, índice) apontam o início do próprio nó.
+
+| Regra | Seção | Passada | Mensagem | Teste |
+|---|---|---|---|---|
+| Sem promoção: os dois operandos têm exatamente o mesmo tipo; `canat + duinë` deixou de valer | 6.1.2, 22.3 | tipos | `Operador + incompatível com canat e duinë` | `ExpressoesTest`, `RegrasDeOperadoresTest` |
+| Numeral inteiro adota o tipo do outro operando ou do destino; sem nenhum dos dois é `canat`; `canat_min x = 1 + 2;` calcula em 8 bits | 22.3 | tipos | — | `ContextoInteiroTest`, `VerificarProgramaTest` |
+| Contexto nunca vira `duinë` nem atravessa conversão ou comparação | 22.3 | tipos | `Operador + incompatível com duinë e canat` | `ContextoInteiroTest` |
+| Faixa conferida a cada operação, na largura e no sinal exatos (`255 + 1` em `canat_min`; `200 + 100 - 50` falha em `200 + 100`) | 22.3 | tipos | `Valor fora da faixa de canat_min: 256` | `ConstantesTest`, `VerificarProgramaTest` (e07) |
+| `-128` vale em `canat<8>` (literal negado); `- -128` falha na segunda negação | 22.3 | tipos | `Valor fora da faixa de canat<8>: 128` | `ConstantesTest`, `VerificarProgramaTest` |
+| Sem conversão implícita: o destino exige o tipo exato (`canat x = canat_min(1);`, `canat_min v = 1.5;`, `canat_min v = né;`) | 22.3 | tipos | `Tipos incompatíveis: esperado canat recebido canat_min` | `ContextoInteiroTest`, `VerificarProgramaTest` (e04, e15) |
+| Divisão e resto por divisor constante zero são rejeitados, mesmo com dividendo desconhecido e sob `ye`/`heco_ye` | 22.3, 22.7 | tipos | `Divisão por zero`, `Resto por zero` | `ConstantesTest`, `AvaliadorConstanteTest` |
+| Menor valor com sinal por `-1`: a divisão estoura a faixa e o resto também é erro | 22.3 | tipos | `Resto fora da faixa de canat<8>: -128 % -1` | `ConstantesTest`, `AvaliadorConstanteTest` |
+| Divisão trunca em direção a zero e o resto leva o sinal do dividendo | 22.3 | tipos | — | `ConstantesTest`, `AvaliadorConstanteTest` |
+| `%` só em inteiros (não existe em `duinë`) | 22.3 | tipos | `Operador % incompatível com duinë e duinë` | `ExpressoesTest`, `VerificarProgramaTest` (e16) |
+| `abá` só em `né_lambë`; `-` só em inteiros e `duinë`; `ye` e `heco_ye` só em `né_lambë` | 22.3 | tipos | `Operador abá incompatível com canat` | `ExpressoesTest`, `ComparacoesTest` |
+| Ordem só em inteiros, `duinë` e `lúmë`; igualdade também em `né_lambë` e `duimë_dammë`; `lambë`, vetor, `mapa_min` e instante não se comparam | 22.3, 22.4 | tipos | `Operador == incompatível com lambë e lambë` | `ComparacoesTest`, `RegrasDeOperadoresTest` |
+| Instante: a única aritmética é `instante - instante`, que dá `lúmë` | 22.4 | tipos | `Operador + incompatível com lúmë<lúmë_min> e lúmë<lúmë_min>` | `ExpressoesTest` |
+| Duração soma e subtrai e o resultado fica em 0..4294967295 ms | 22.4 | tipos | `Valor fora da faixa de lúmë: -500` | `ConversoesEBitsTest`, `AvaliadorConstanteTest` |
+| `lúmë(n, d)` vale `1000*n/d` ms: tem de ser inteiro e caber em `uint32_t` | 22.4, 22.8 | tipos | `Duração inválida: lúmë(1, 3)` | `ConversoesEBitsTest`, `VerificarProgramaTest` (e23) |
+| `duinë` em binary32: cada operação arredonda; literal ou resultado infinito não existe; underflow para zero é aceito | 6.1.1, 22.7 | tipos | `Valor fora da faixa de duinë: 1e39` / `Resultado não finito em duinë` | `ConstantesTest`, `AvaliadorConstanteTest` |
+| Conversões só entre numéricos; `duinë` para inteiro trunca e confere a faixa; inteiro para `duinë` arredonda | 6.1.2, 22.4 | tipos | `Conversão incompatível: né_lambë para canat` | `ConversoesEBitsTest`, `VerificarProgramaTest` (e24) |
+| Largura de bits e de conversão só 8, 16 ou 32; os dados são `canat_min<w>` | 22.3, 22.8 | tipos | `Largura inválida: 7` | `ConversoesEBitsTest` |
+| Contagem de deslocamento inteira; constante fora de `0..w-1` é rejeitada mesmo com dado desconhecido | 22.8 | tipos | `Deslocamento fora do intervalo 0 a 7: 8` | `ConversoesEBitsTest`, `VerificarProgramaTest` (e32) |
+| Deslocamento à esquerda que perde bits ligados é erro de faixa (na operação) | 22.8 | tipos | `Valor fora da faixa de canat_min: 256` | `ConversoesEBitsTest`, `VerificarProgramaTest` (e32) |
+| Contagem de deslocamento não inteira | 22.8 | tipos | `Contagem de deslocamento deve ser inteira: duinë` | `ConversoesEBitsTest` |
+| Índice de vetor: qualquer inteiro; constante fora de `0..tamanho-1` é rejeitado; não constante vai para `limitesDinamicos` (V-INDEX na execução) | 20, 22.6 | tipos | `Índice 3 fora do intervalo 0 a 2` | `VetoresTest` |
+| Só vetor se indexa; o índice é inteiro | 20, 22.6 | tipos | `Valor não é vetor: x` / `Índice de vetor deve ser inteiro: duinë` | `VetoresTest` |
+| Lista vetorial: o destino dá tipo e comprimento; vazia, sem destino ou de comprimento errado é rejeitada; os elementos são sempre tipados | 22.6 | tipos | `Lista vetorial vazia` / `Lista vetorial espera 3 elemento(s), recebeu 2` / `Lista vetorial sem tipo esperado` | `VetoresTest`, `VerificarProgramaTest` (e10, e19) |
+| Inicializador de constante e de variável global deve ser expressão constante (nome de constante anterior, literal, operação pura); acesso a vetor não conta | 22.2 | tipos | `Inicializador não constante: x` | `VerificarProgramaTest` |
+| Constante com erro no inicializador não repete a mensagem nas referências | 22.2 | tipos | — | `VerificarProgramaTest` |
+| Nome de função ou procedimento não é valor; chamada de nome não chamável | 22.2 | tipos | `Identificador não representa valor: f` / `Categoria inadequada para chamada: x` | `ExpressoesTest`, `ContextoInteiroTest` |
+
+Ficam para outras issues:
+
+- #20 (comandos): aridade, tipo dos argumentos e procedimento em expressão. A #20 informa
+  `Procedimento f não produz valor` e a aridade dentro de `TipagemDeChamadas.chamada` e devolve `ERRO`
+  ali mesmo; do contrário o arquivo e34 receberia duas mensagens no mesmo ponto.
+- #19 (recursos e E/S): os valores dos comandos `Impressao`, `EscritaRecurso`, `Espera` e
+  `InicioSerial`, o valor inicial de recurso e o recurso lido por `Leitura`. A #19 tipa esses valores;
+  a #20 não deve tipá-los de novo.
+
+Para a #20 e a #19 saberem se uma expressão é constante, `ResultadoTipos` e `Sessao` implementam
+`ValoresConstantes` (`valorConstante`, `constanteInteira`, `constante`).
