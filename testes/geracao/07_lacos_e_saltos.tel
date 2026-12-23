@@ -1,0 +1,48 @@
+// Destino de lanca e vola_minya nos quatro laços, dentro de decisão e de seleção (15, 16, 22.6).
+hauda cava { }
+canat voltas = 3;
+minya cava {
+    minya_lambë 9600;
+    vola_delia (canat i = 0; ; i = i + 1) cava {
+        car_heco i cava {
+            car_min 1 cava { vola_minya; }
+            car_min 4 cava { lanca; }
+            heco cava { ela pet "d"; }
+        }
+        ela pet i;
+    }
+    ela pet_lanca "";
+    canat a = 0;
+    vola_né a < 5 cava {
+        a = a + 1;
+        né_cava a == 2 cava { vola_minya; }
+        né_cava a == 4 cava { lanca; }
+        ela pet a;
+    }
+    ela pet_lanca "";
+    a = 0;
+    vola_car cava {
+        a = a + 1;
+        né_cava a % 2 == 0 cava { vola_minya; }
+        ela pet a;
+    } vola_né a < 5;
+    ela pet_lanca "";
+    vola_canat voltas cava {
+        voltas = voltas + 10;
+        né_cava voltas == 23 cava { vola_minya; }
+        ela pet voltas; ela pet " ";
+    }
+    ela pet_lanca "";
+    vola_canat 0 cava { ela pet "errado"; }
+    vola_canat 2 cava {
+        vola_canat 3 cava { lanca; }
+        ela pet "fora ";
+    }
+    ela pet_lanca "";
+    auta;
+    ela pet "errado";
+}
+vola cava {
+    né_cava voltas == 33 cava { voltas = 0; ela pet_lanca "cedo"; auta; }
+    ela pet_lanca "tarde";
+}

@@ -1,0 +1,10 @@
+// Contagem igual à largura.
+hauda cava { leper_car led = leper(13) : duimë; duinë_car motor = leper(9) : 200; }
+canat n = 8;
+minya cava { minya_lambë 9600; }
+vola cava {
+    ela car_duimë duimë han led;
+    canat_min a = forma_min<8>(1, n);
+    ela car_duimë duimë han led;
+    ela car_duinë 255 han motor;
+}

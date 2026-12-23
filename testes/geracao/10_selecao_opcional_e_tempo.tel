@@ -1,0 +1,22 @@
+// Seleção por lógico e nível, byte opcional que passa por funções e instante global (12, 22.4, 22.6).
+hauda cava { leper_mapa chave = leper(4); }
+lúmë<lúmë_min> ultimo;
+car mapa_min le() cava { auta mapa; }
+car aba_car mostra(mapa_min m) cava {
+    né_cava m han x cava { ela pet_lanca x; } heco cava { ela pet_lanca "vazio"; }
+}
+minya cava {
+    minya_lambë 9600;
+    ultimo = lúmë_min;
+}
+vola cava {
+    mapa_min guardado = le();
+    ela mostra(guardado);
+    ela mostra(guardado);
+    ela mostra(le());
+    car_heco mapa_duimë chave cava { car_min duimë cava { ela pet "ligada "; } car_min dammë cava { ela pet "desligada "; } }
+    car_heco 2 > 1 cava { car_min aba_né cava { ela pet_lanca "errado"; } heco cava { ela pet_lanca "sim"; } }
+    car_heco 3 cava { car_min 1 cava { ela pet_lanca "errado"; } }
+    lúmë<lúmë_min> agora = lúmë_min;
+    né_cava agora - ultimo >= lúmë(1, 10) cava { ultimo = agora; ela pet_lanca "passou"; }
+}

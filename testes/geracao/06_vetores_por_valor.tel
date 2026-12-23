@@ -1,0 +1,32 @@
+// Cópia de vetor em parâmetro, retorno e atribuição; lista como argumento e como retorno (22.6, 22.8).
+hauda cava { }
+[canat_min; 3] base = [1, 2, 3];
+car aba_car mostra([canat_min; 3] v) cava {
+    vola_delia (canat_min i = 0; i < 3; i = i + 1) cava { ela pet v[i]; ela pet " "; }
+    ela pet_lanca "";
+}
+car [canat_min; 3] dobra([canat_min; 3] v) cava {
+    vola_delia (canat i = 0; i < 3; i = i + 1) cava { v[i] = v[i] * 2; }
+    auta v;
+}
+car [canat_min; 3] fixo() cava { auta [7, 8, 9]; }
+car canat_min muda() cava { base[0] = 99; auta 0; }
+car aba_car dois([canat_min; 3] v, canat_min x) cava { ela pet v[0]; ela pet " "; ela pet_lanca x; }
+minya cava {
+    minya_lambë 9600;
+    [canat_min; 3] d = dobra(base);
+    ela mostra(d);
+    ela mostra(base);
+    ela mostra([4, 5, 6]);
+    ela mostra(fixo());
+    ela dois(base, muda());
+    d = base;
+    base[1] = 50;
+    ela mostra(d);
+    ela mostra(base);
+    [duinë; 2] r = [0.5, 1.25];
+    [né_lambë; 2] l = [né, aba_né];
+    [duimë_dammë; 2] n = [duimë, dammë];
+    ela pet_lanca r[1]; ela pet_lanca l[1]; ela pet_lanca n[0];
+}
+vola cava { }

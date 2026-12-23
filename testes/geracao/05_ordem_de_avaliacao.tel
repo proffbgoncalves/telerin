@@ -1,0 +1,26 @@
+// Operandos e argumentos da esquerda para a direita, uma vez, e curto-circuito (22.1).
+hauda cava { }
+canat g = 1;
+car canat marca(canat n) cava { ela pet n; ela pet " "; g = g + n; auta g; }
+car né_lambë chegou() cava {
+    né_cava mapa han b cava { ela pet_min b; auta né; }
+    auta aba_né;
+}
+car aba_car mostra(canat a, canat b, canat c) cava {
+    ela pet a; ela pet ","; ela pet b; ela pet ","; ela pet_lanca c;
+}
+car canat_min indice() cava { ela pet "i "; auta 1; }
+minya cava {
+    minya_lambë 9600;
+    ela mostra(g, marca(10), g);
+    canat soma = g + marca(100) * marca(1);
+    ela pet_lanca soma;
+    [canat; 2] v = [marca(2), marca(3)];
+    v[indice()] = marca(4);
+    ela pet v[0]; ela pet ","; ela pet_lanca v[1];
+    né_cava aba_né ye chegou() cava { ela pet_lanca "errado"; }
+    né_cava né heco_ye chegou() cava { ela pet_lanca "sem ler"; }
+    né_cava né ye chegou() cava { ela pet_lanca " leu"; }
+    né_cava aba_né heco_ye chegou() cava { ela pet_lanca "errado"; } heco cava { ela pet_lanca "nada"; }
+}
+vola cava { }

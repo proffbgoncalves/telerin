@@ -1,0 +1,20 @@
+serial inicia 9600
+serial "4294967295\n"
+serial "-1\n"
+serial "-3\n"
+serial "-1\n"
+serial "1\n"
+serial "255\n"
+serial "-255\n"
+serial "240\n"
+serial "1\n"
+serial "128\n"
+serial "128\n"
+serial "143\n"
+serial "10\n"
+serial "4294967280\n"
+serial "-128\n"
+serial "750\n"
+volta 1
+serial "11\n"
+fim

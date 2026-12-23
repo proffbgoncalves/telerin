@@ -41,7 +41,7 @@ Requisitos: JDK 21+ e Maven.
 
 ```bash
 mvn clean package                                                               # compila e roda os testes JUnit
-java -jar target/telerin.jar --saida saida testes/geracao/08_led_e_serial.tel    # gera saida/08_led_e_serial/08_led_e_serial.ino
+java -jar target/telerin.jar --saida saida testes/geracao/02_lacos_e_selecao.tel    # gera saida/02_lacos_e_selecao/02_lacos_e_selecao.ino
 java -jar target/telerin.jar testes/semantico/validos/03_funcoes.tel            # análise completa; imprime a árvore do parser
 java -jar target/telerin.jar --sintatico testes/sintatico/validos/03_funcoes.tel # para depois do parser
 java -jar target/telerin.jar --lisp testes/sintatico/validos/03_funcoes.tel     # árvore em uma linha

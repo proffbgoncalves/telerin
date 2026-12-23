@@ -1,0 +1,18 @@
+serial inicia 115200
+serial "65\n"
+serial "-128\n"
+serial "4294967295\n"
+serial "-2147483648\n"
+serial "A\n"
+serial "Ol\xC3\xA1,\x09\"\xC3\xBE\" \\ ??=\n"
+serial "um\n"
+serial "dois\n"
+serial "1500\n"
+serial "0.33\n"
+serial "-2.50\n"
+serial "100.00\n"
+serial "n\xC3\xA9\n"
+serial "damm\xC3\xAB\n"
+serial "a10.50\n"
+volta 1
+fim
