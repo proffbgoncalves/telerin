@@ -4,3 +4,5 @@
 *.esperado -text
 *.entrada -text
 *.ino -text
+# Scripts de shell rodam também no WSL, onde CR no fim da linha quebra o sh.
+*.sh text eol=lf

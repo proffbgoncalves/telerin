@@ -1,0 +1,29 @@
+escreve 9 LOW
+modo 9 OUTPUT
+pwm 9 0
+modo 54 INPUT
+serial inicia 115200
+volta 1
+adc 54 0
+pwm 9 0
+recebe 65
+serial "A\n"
+serial "0.00\n"
+serial "4294967293 2\n"
+espera 1000
+volta 2
+adc 54 512
+pwm 9 128
+recebe nada
+serial "2.50\n"
+serial "1005 2\n"
+espera 1000
+volta 3
+adc 54 1023
+pwm 9 255
+recebe 200
+serial "\xC8\n"
+serial "5.00\n"
+serial "2013 2\n"
+espera 1000
+fim

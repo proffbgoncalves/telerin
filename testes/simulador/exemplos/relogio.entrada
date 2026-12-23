@@ -1,0 +1,4 @@
+voltas 3
+analogica 0 0 512 1023
+serial 65 - 200          # A, nenhum byte e um byte fora do ASCII
+relogio 4294967293 2     # perto de dar a volta, para conferir a conta sem sinal de 32 bits
