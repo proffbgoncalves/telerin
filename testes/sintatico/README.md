@@ -16,7 +16,7 @@ java -jar target/telerin.jar --sintatico testes/sintatico/validos/e09_secao25_pr
 java -jar target/telerin.jar --lisp testes/sintatico/validos/01_estrutura_minima.tel
 ```
 
-As imagens das árvores dos programas válidos (PNG e SVG) ficam em `arvores/`. Foram desenhadas com o `TreeViewer` do ANTLR 4.13.2, o mesmo visualizador do `TestRig -gui`; `precedencia_*.png` mostram, a partir da regra `expressao`, as três expressões da issue #7. As capturas do ANTLR Lab acompanham estas imagens na entrega.
+As imagens das árvores dos programas válidos (PNG e SVG) ficam em `arvores/`. Foram desenhadas com o `TreeViewer` do ANTLR 4.13.2, o mesmo visualizador do `TestRig -gui`; `precedencia_*.png` mostram, a partir da regra `expressao`, as três expressões da issue #7. As capturas do ANTLR Lab, pedidas na seção 23.2, ainda precisam ser acrescentadas.
 
 ## Válidos
 

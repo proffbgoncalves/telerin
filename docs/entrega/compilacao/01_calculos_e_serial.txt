@@ -1,0 +1,5 @@
+$ java -jar target/telerin.jar --saida saida testes/geracao/01_calculos_e_serial.tel
+$ arduino-cli compile -b arduino:avr:mega saida/01_calculos_e_serial
+Sketch uses 2292 bytes (0%) of program storage space. Maximum is 253952 bytes.
+Global variables use 185 bytes (2%) of dynamic memory, leaving 8007 bytes for local variables. Maximum is 8192 bytes.
+código de saída: 0

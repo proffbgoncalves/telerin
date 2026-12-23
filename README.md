@@ -33,11 +33,28 @@ testes/ri/                exemplos da representação com a saída esperada
 testes/geracao/           programas .tel gerados, executados no simulador e comparados com o esperado
 testes/execucao/          testes de telerin_rt.h
 testes/simulador/         Arduino simulado no PC
+testes/entrega/           registro dos resultados e pacote final
+docs/relatorio.md         relatório das Etapas 1 a 7
+docs/entrega/             resultado de cada teste e registros de compilação para o Mega
+```
+
+## Instalar
+
+| Ferramenta | Para quê | Versão usada |
+|---|---|---|
+| JDK | compilar e executar | 21.0.13 (mínimo 21) |
+| Maven | compilar; baixa o ANTLR 4.13.2 e o JUnit 5.11.0 | 3.9 ou mais novo |
+| g++ | testes do código gerado no PC | 13.3.0 |
+| arduino-cli | compilar para o Mega | 1.6.1, core `arduino:avr` 1.8.8 |
+
+As duas últimas são opcionais para gerar o `.ino`. O core é instalado uma vez:
+
+```bash
+arduino-cli core update-index
+arduino-cli core install arduino:avr@1.8.8
 ```
 
 ## Compilar e executar
-
-Requisitos: JDK 21+ e Maven.
 
 ```bash
 mvn clean package                                                               # compila e roda os testes JUnit
@@ -74,6 +91,8 @@ arduino-cli compile -b arduino:avr:mega saida/botao       # ou abrir saida/botao
 - São gravados dois arquivos em `saida/botao/`: `botao.ino` e `telerin_rt.h`. Nenhum outro é alterado.
 - O nome da pasta é o do `.tel`, com os caracteres que a IDE do Arduino não aceita trocados (`botão.tel` vira `botao`). Dois arquivos cujos nomes fiquem iguais usam a mesma pasta: gere-os em pastas de saída diferentes.
 - O `botao.ino` anterior é apagado antes de o `.tel` ser lido. Se houver qualquer erro, o código de saída é 1 e não sobra `.ino`. Uso incorreto (código 2) não apaga nada.
+
+Os registros de compilação dos três pares, com o uso de memória, estão em `docs/entrega/compilacao/`. Para refazer os registros ou montar o pacote final, veja `testes/entrega/README.md`.
 
 O que cada construção vira em C++ está em `docs/geracao_cpp.md`.
 
