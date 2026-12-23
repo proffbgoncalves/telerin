@@ -1,0 +1,14 @@
+escreve 13 LOW
+modo 13 OUTPUT
+modo 2 INPUT_PULLUP
+serial inicia 9600
+volta 1
+le 2 HIGH
+escreve 13 LOW
+espera 50
+volta 2
+le 2 LOW
+escreve 13 HIGH
+serial "ligado\n"
+espera 50
+fim
