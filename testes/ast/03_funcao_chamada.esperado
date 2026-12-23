@@ -1,0 +1,19 @@
+Programa @2:1
+  Funcao somar: canat @3:1
+    Parametro a: canat @3:17
+    Parametro b: canat @3:26
+    Bloco @3:35
+      Retorno @4:5
+        Binaria SOMA @4:10 operador @4:12
+          Nome a @4:10
+          Nome b @4:14
+  minya: Bloco @6:7
+    Variavel total: canat @7:5
+      Chamada somar @7:19
+        Literal INTEIRO 2 @7:25
+        Literal INTEIRO 3 @7:28
+    ComandoChamada @8:5
+      Chamada somar @8:9
+        Nome total @8:15
+        Literal INTEIRO 1 @8:22
+  vola: Bloco @10:6

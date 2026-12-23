@@ -1,0 +1,25 @@
+Programa @2:1
+  minya: Bloco @3:7
+    InicioSerial 9600 @4:5
+  vola: Bloco @6:6
+    Para @7:5
+      inicio: Variavel i: canat @7:17
+        Literal INTEIRO 0 @7:27
+      condicao: Binaria MENOR @7:30 operador @7:32
+        Nome i @7:30
+        Literal INTEIRO 3 @7:34
+      atualizacao: Atribuicao @7:37
+        Nome i @7:37
+        Binaria SOMA @7:41 operador @7:43
+          Nome i @7:41
+          Literal INTEIRO 1 @7:45
+      corpo: Bloco @7:48
+        Condicional @8:9
+          condicao: Binaria IGUAL @8:17 operador @8:19
+            Nome i @8:17
+            Literal INTEIRO 1 @8:22
+          entao: Bloco @8:24
+            Continuacao @9:13
+          senao: Bloco @10:16
+            Impressao IMPRIME_LINHA @11:13
+              Nome i @11:27

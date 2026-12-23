@@ -1,0 +1,10 @@
+// Objetivo: uma função com chamada em expressão e como comando (seção 23.3).
+hauda cava {}
+car canat somar(canat a, canat b) cava {
+    auta a + b;
+}
+minya cava {
+    canat total = somar(2, 3);
+    ela somar(total, 1);
+}
+vola cava {}
