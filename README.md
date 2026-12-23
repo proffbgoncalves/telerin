@@ -21,13 +21,18 @@ src/main/java/br/edu/iff/telerin/
     ArvoreSintatica.java  imprime a árvore sintática
     ast/                  nós da árvore sintática abstrata (docs/ast_nos.md)
     ri/                   representação para geração de código e a tradução da AST (docs/representacao.md)
+    geracao/              da representação ao Arduino C++ (docs/geracao_cpp.md)
     semantica/            análise semântica: tipos, símbolos, escopos e passadas (docs/regras_semanticas.md)
 src/main/resources/exemplo.tel   exemplo usado sem argumentos
+src/main/resources/arduino/      telerin_rt.h, que acompanha todo .ino, e os nomes que C++ e o Arduino reservam
 testes/lexico/            testes da análise léxica
 testes/sintatico/         testes da análise sintática
 testes/semantico/         testes da análise semântica
 testes/ast/               exemplos da AST com a saída esperada
 testes/ri/                exemplos da representação com a saída esperada
+testes/geracao/           programas .tel gerados, executados no simulador e comparados com o esperado
+testes/execucao/          testes de telerin_rt.h
+testes/simulador/         Arduino simulado no PC
 ```
 
 ## Compilar e executar
@@ -36,6 +41,7 @@ Requisitos: JDK 21+ e Maven.
 
 ```bash
 mvn clean package                                                               # compila e roda os testes JUnit
+java -jar target/telerin.jar --saida saida testes/geracao/08_led_e_serial.tel    # gera saida/08_led_e_serial/08_led_e_serial.ino
 java -jar target/telerin.jar testes/semantico/validos/03_funcoes.tel            # análise completa; imprime a árvore do parser
 java -jar target/telerin.jar --sintatico testes/sintatico/validos/03_funcoes.tel # para depois do parser
 java -jar target/telerin.jar --lisp testes/sintatico/validos/03_funcoes.tel     # árvore em uma linha
@@ -45,6 +51,9 @@ java -jar target/telerin.jar --simbolos testes/semantico/validos/03_funcoes.tel 
 java -jar target/telerin.jar --ri testes/ri/05_ordem_de_avaliacao.tel            # representação para geração de código
 sh testes/sintatico/rodar.sh                                                     # todos os testes sintáticos
 sh testes/semantico/rodar.sh                                                     # todos os testes semânticos
+sh testes/geracao/rodar.sh                                                       # código gerado, no simulador (precisa de g++)
+sh testes/execucao/rodar.sh                                                      # telerin_rt.h (precisa de g++)
+sh testes/simulador/rodar.sh                                                     # o próprio simulador (precisa de g++)
 ```
 
 Os erros saem como `arquivo:linha:coluna: erro léxico: descrição` `... erro sintático: descrição` ou `... erro semântico: descrição`. A análise para na primeira fase com erro, e nada sai na saída padrão (exceto os tokens em `--tokens`).
@@ -52,8 +61,21 @@ Os erros saem como `arquivo:linha:coluna: erro léxico: descrição` `... erro s
 | Código de saída | Significado |
 |---|---|
 | 0 | sem erros |
-| 1 | erro de leitura, léxico, sintático ou semântico |
+| 1 | erro de leitura, de gravação, léxico, sintático ou semântico |
 | 2 | uso incorreto |
+
+## Gerar o código Arduino
+
+```bash
+java -jar target/telerin.jar --saida saida botao.tel      # imprime o caminho do .ino
+arduino-cli compile -b arduino:avr:mega saida/botao       # ou abrir saida/botao/botao.ino na IDE
+```
+
+- São gravados dois arquivos em `saida/botao/`: `botao.ino` e `telerin_rt.h`. Nenhum outro é alterado.
+- O nome da pasta é o do `.tel`, com os caracteres que a IDE do Arduino não aceita trocados (`botão.tel` vira `botao`). Dois arquivos cujos nomes fiquem iguais usam a mesma pasta: gere-os em pastas de saída diferentes.
+- O `botao.ino` anterior é apagado antes de o `.tel` ser lido. Se houver qualquer erro, o código de saída é 1 e não sobra `.ino`. Uso incorreto (código 2) não apaga nada.
+
+O que cada construção vira em C++ está em `docs/geracao_cpp.md`.
 
 ## Precedência das expressões
 

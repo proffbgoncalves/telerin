@@ -1,6 +1,8 @@
 package br.edu.iff.telerin;
 
 import br.edu.iff.telerin.ast.Programa;
+import br.edu.iff.telerin.geracao.GeradorCpp;
+import br.edu.iff.telerin.geracao.PastaDoSketch;
 import br.edu.iff.telerin.ri.ImpressoraRi;
 import br.edu.iff.telerin.ri.Tradutor;
 import br.edu.iff.telerin.semantica.AnalisadorSemantico;
@@ -16,6 +18,7 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -34,7 +37,8 @@ public final class Main {
         LISP("--lisp"),          // até o parser; árvore em uma linha
         AST("--ast"),            // até a construção da AST
         SIMBOLOS("--simbolos"),  // até a semântica; imprime a tabela de símbolos
-        RI("--ri");              // até a representação para geração de código; imprime as instruções
+        RI("--ri"),              // até a representação para geração de código; imprime as instruções
+        GERAR("--saida");        // tudo; grava o .ino na pasta dada
 
         private final String opcao;
 
@@ -59,13 +63,22 @@ public final class Main {
     static int executar(String[] args, PrintStream saida, PrintStream erros) {
         Modo modo = Modo.COMPLETO;
         String caminho = null;
-        for (String arg : args) {
+        String saidaPedida = null;
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
             if (arg.startsWith("--")) {
                 Optional<Modo> pedido = modoDe(arg);
                 if (pedido.isEmpty() || modo != Modo.COMPLETO) {
                     return uso(erros);
                 }
                 modo = pedido.get();
+                if (modo == Modo.GERAR) {
+                    i++;
+                    if (i == args.length || args[i].isEmpty() || args[i].startsWith("--")) {
+                        return uso(erros);
+                    }
+                    saidaPedida = args[i];
+                }
             } else if (caminho != null) {
                 return uso(erros);
             } else {
@@ -74,17 +87,29 @@ public final class Main {
         }
 
         String nome = caminho != null ? caminho : "exemplo.tel";
+        PastaDoSketch sketch = null;
+        if (saidaPedida != null) {
+            sketch = new PastaDoSketch(Path.of(saidaPedida), Path.of(nome));
+            try {
+                sketch.apagarAnterior();
+            } catch (IOException e) {
+                erros.printf("%s: não foi possível apagar o resultado anterior: %s%n", nome, descrever(e));
+                return 1;
+            }
+        }
         String fonte;
         try {
             fonte = lerUtf8Estrito(caminho != null ? Files.readAllBytes(Path.of(caminho)) : lerExemplo());
         } catch (IOException e) {
-            erros.printf("%s: erro de leitura: %s%n", nome, e.getMessage());
+            erros.printf("%s: erro de leitura: %s%n", nome, descrever(e));
             return 1;
         }
-        return analisar(modo, new AnaliseSintatica(fonte, nome, erros), saida, erros);
+        return analisar(modo, new AnaliseSintatica(fonte, nome, erros), sketch, saida, erros);
     }
 
-    private static int analisar(Modo modo, AnaliseSintatica analise, PrintStream saida, PrintStream erros) {
+    // 'sketch' só existe com --saida.
+    private static int analisar(Modo modo, AnaliseSintatica analise, PastaDoSketch sketch, PrintStream saida,
+            PrintStream erros) {
         if (modo == Modo.TOKENS) {
             imprimirTokens(analise.tokens(), saida);
             if (analise.errosLexicos() == 0) {
@@ -99,8 +124,8 @@ public final class Main {
             case SINTATICO -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore.get());
             case LISP -> saida.println(arvore.get().toStringTree(analise.parser()));
             case AST -> new ImpressoraAst(saida).imprimir(ConstrutorAst.construir(arvore.get()));
-            case COMPLETO, SIMBOLOS, RI -> {
-                return analisarSemantica(modo, analise, arvore.get(), saida, erros);
+            case COMPLETO, SIMBOLOS, RI, GERAR -> {
+                return analisarSemantica(modo, analise, arvore.get(), sketch, saida, erros);
             }
             case TOKENS -> throw new IllegalStateException("--tokens não chega ao parser");
         }
@@ -109,7 +134,7 @@ public final class Main {
 
     // Com erro semântico, nada sai em 'saida': o programa inválido não produz resultado utilizável.
     private static int analisarSemantica(Modo modo, AnaliseSintatica analise,
-            TelerinParser.ProgramaContext arvore, PrintStream saida, PrintStream erros) {
+            TelerinParser.ProgramaContext arvore, PastaDoSketch sketch, PrintStream saida, PrintStream erros) {
         Programa programa = ConstrutorAst.construir(arvore);
         ResultadoSemantico resultado = AnalisadorSemantico.analisar(programa);
         if (!resultado.semErros()) {
@@ -120,9 +145,28 @@ public final class Main {
         switch (modo) {
             case SIMBOLOS -> new TabelaDeSimbolos(programa, resultado.nomes()).imprimir(saida);
             case RI -> new ImpressoraRi(saida).imprimir(Tradutor.traduzir(programa, resultado));
+            case GERAR -> {
+                return gravar(sketch, GeradorCpp.gerar(Tradutor.traduzir(programa, resultado)), saida, erros);
+            }
             default -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore);
         }
         return 0;
+    }
+
+    private static int gravar(PastaDoSketch sketch, String codigo, PrintStream saida, PrintStream erros) {
+        try {
+            sketch.gravar(codigo);
+        } catch (IOException e) {
+            erros.printf("%s: erro de gravação: %s%n", sketch.ino(), descrever(e));
+            return 1;
+        }
+        saida.println(sketch.ino());
+        return 0;
+    }
+
+    // A mensagem de várias exceções de arquivo é só o caminho; a classe é que diz o que houve.
+    private static String descrever(IOException e) {
+        return e instanceof FileSystemException ? e.getClass().getSimpleName() + ": " + e.getMessage() : e.getMessage();
     }
 
     private static Optional<Modo> modoDe(String opcao) {
@@ -130,7 +174,8 @@ public final class Main {
     }
 
     private static int uso(PrintStream erros) {
-        erros.println("uso: Main [--tokens | --sintatico | --lisp | --ast | --simbolos | --ri] [arquivo.tel]");
+        erros.println("uso: Main [--tokens | --sintatico | --lisp | --ast | --simbolos | --ri | --saida pasta]"
+                + " [arquivo.tel]");
         return 2;
     }
 
