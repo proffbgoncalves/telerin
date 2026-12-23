@@ -22,11 +22,17 @@ class TradutorExpressoesTest {
 
     private static final String[] ANTES = {
         "hauda cava { leper_mapa botao = leper(2); duinë_mapa sensor = leper_duinë(0); }",
-        "canat g = 1; canat_min byte = 1; duinë real = 1.0; né_lambë l = né; [canat; 3] vet = [1, 2, 3];",
+        "canat g = 1; canat_min byte = 1; duinë real = 1.0; né_lambë l = né; [canat; 3] vet = [1, 2, 3];"
+            + " [canat; 3] outro = [7, 8, 9];",
         "lúmë dur = lúmë(1, 2); lúmë<lúmë_min> inicio; glanna canat LIMITE = 10; glanna [canat; 3] TAB = [4, 5, 6];",
         "car canat muda() cava { g = g + 1; auta g; }",
         "car canat soma(canat a, canat b) cava { auta a + b; }",
-        "car né_lambë testa() cava { g = 0; auta né; }",
+        "car né_lambë testa() cava { g = 0; auta né; }"
+            // mexe escreve em vet; indireta só por meio de mexe; neutra e conta não escrevem em global
+            + " car canat mexe() cava { vet[0] = 9; auta 0; } car canat indireta() cava { auta mexe(); }"
+            + " car canat neutra(canat x) cava { auta x; }"
+            + " car canat conta(né_lambë b) cava { né_cava b cava { auta 1; } auta 0; }"
+            + " car canat idx() cava { g = 2; auta 1; }",
         "car canat primeiro([canat; 3] v, canat n) cava { auta v[0] + n; }",
         "minya cava { minya_lambë 9600; inicio = lúmë_min; }",
         "vola cava {"};
@@ -40,7 +46,7 @@ class TradutorExpressoesTest {
         ResultadoSemantico semantica = AnalisadorSemantico.analisar(programa);
         assertEquals(List.of(), semantica.problemas());
 
-        Ambiente ambiente = new Ambiente(semantica.nomes(), semantica.tipos().orElseThrow());
+        Ambiente ambiente = new Ambiente(programa, semantica.nomes(), semantica.tipos().orElseThrow());
         programa.recursos().forEach(recurso -> ambiente.declarar(recurso, Variavel.Especie.RECURSO));
         for (Declaracao global : programa.globais()) {
             ambiente.declarar(global, global instanceof Constante
@@ -89,13 +95,132 @@ class TradutorExpressoesTest {
                 "retorna %4");
     }
 
+    // Copiar um vetor custa memória: só quando uma chamada seguinte pode escrever nele, mesmo que por
+    // meio de outra função.
     @Test
-    void vetorGlobalTambemECopiado() {
-        confere("canat r = primeiro(vet, muda());",
+    void vetorGlobalSoECopiadoSeUmaChamadaSeguintePodeAlteraLo() {
+        confere("canat r = primeiro(vet, mexe());",
                 "%1: [canat; 3] = copia vet",
-                "%2: canat = chama muda()",
+                "%2: canat = chama mexe()",
                 "%3: canat = chama primeiro(%1, %2)",
                 "retorna %3");
+        confere("canat r = primeiro(vet, indireta());",
+                "%1: [canat; 3] = copia vet",
+                "%2: canat = chama indireta()",
+                "%3: canat = chama primeiro(%1, %2)",
+                "retorna %3");
+        confere("canat r = primeiro(vet, neutra(mexe()));",
+                "%1: [canat; 3] = copia vet",
+                "%2: canat = chama mexe()",
+                "%3: canat = chama neutra(%2)",
+                "%4: canat = chama primeiro(%1, %3)",
+                "retorna %4");
+        confere("canat r = primeiro(vet, muda());",
+                "%1: canat = chama muda()",
+                "%2: canat = chama primeiro(vet, %1)",
+                "retorna %2");
+        confere("canat r = primeiro(outro, mexe());",
+                "%1: canat = chama mexe()",
+                "%2: canat = chama primeiro(outro, %1)",
+                "retorna %2");
+        confere("canat r = primeiro(TAB, mexe());",
+                "%1: canat = chama mexe()",
+                "%2: canat = chama primeiro(TAB, %1)",
+                "retorna %2");
+    }
+
+    @Test
+    void escalarGlobalECopiadoDianteDeQualquerChamada() {
+        confere("canat r = soma(g, neutra(1));",
+                "%1: canat = copia g",
+                "%2: canat = chama neutra(1)",
+                "%3: canat = chama soma(%1, %2)",
+                "retorna %3");
+        confere("né_lambë r = g < muda();",
+                "%1: canat = copia g",
+                "%2: canat = chama muda()",
+                "%3: né_lambë = %1 < %2",
+                "retorna %3");
+        confere("canat r = soma(LIMITE, muda());",
+                "%1: canat = chama muda()",
+                "%2: canat = chama soma(LIMITE, %1)",
+                "retorna %2");
+    }
+
+    @Test
+    void chamadasAninhadasSaoAvaliadasDaEsquerdaParaADireita() {
+        confere("canat r = soma(soma(g, muda()), g);",
+                "%1: canat = copia g",
+                "%2: canat = chama muda()",
+                "%3: canat = chama soma(%1, %2)",
+                "%4: canat = chama soma(%3, g)",
+                "retorna %4");
+    }
+
+    // ye dentro de um argumento: a global anterior é copiada, porque o ramo pode chamar uma função,
+    // e o segundo operando só é avaliado dentro da decisão.
+    @Test
+    void curtoCircuitoDentroDeArgumento() {
+        confere("canat r = soma(g, conta(l ye testa()));",
+                "%1: canat = copia g",
+                "%2: né_lambë = l",
+                "se %2",
+                "  %3: né_lambë = chama testa()",
+                "  %2 := %3",
+                "%4: canat = chama conta(%2)",
+                "%5: canat = chama soma(%1, %4)",
+                "retorna %5");
+        confere("canat r = conta(l heco_ye testa());",
+                "%1: né_lambë = l",
+                "se %1",
+                "senão",
+                "  %2: né_lambë = chama testa()",
+                "  %1 := %2",
+                "%3: canat = chama conta(%1)",
+                "retorna %3");
+    }
+
+    // O índice é calculado uma única vez, conferido e só então usado no acesso.
+    @Test
+    void indiceCalculadoEAvaliadoUmaVez() {
+        confere("canat r = vet[g + 1];",
+                "%1: canat = g + 1 ou I-RANGE @10:17",
+                "%2: canat = índice %1 de 3 ou V-INDEX @10:11",
+                "%3: canat = vet[%2]",
+                "retorna %3");
+        confere("canat r = vet[idx()] + g;",
+                "%1: canat = chama idx()",
+                "%2: canat = índice %1 de 3 ou V-INDEX @10:11",
+                "%3: canat = vet[%2]",
+                "%4: canat = %3 + g ou I-RANGE @10:22",
+                "retorna %4");
+    }
+
+    @Test
+    void constantesJaVemCalculadas() {
+        confere("canat r = LIMITE - 3 * 2;", "retorna 4");
+        confere("duinë r = 1.5 * 2.0;", "retorna 3.0");
+        confere("lúmë r = lúmë(1, 2) + lúmë(1, 4);", "retorna 750ms");
+        confere("canat_min r = abá_min<8>(15);", "retorna 240");
+        confere("né_lambë r = aba_né ye LIMITE > 3;", "retorna aba_né");
+        confere("canat r = g + 2 * 3;", "%1: canat = g + 6 ou I-RANGE @10:13", "retorna %1");
+    }
+
+    // Sem sinal, a divisão só falha por zero; com sinal, o menor valor dividido por -1 sai da faixa.
+    @Test
+    void divisaoSemSinalSoFalhaPorZero() {
+        confere("canat_min r = byte / byte;", "%1: canat_min = byte / byte ou I-ZERO @10:20", "retorna %1");
+        confere("canat_min r = byte % byte;", "%1: canat_min = byte % byte ou I-ZERO @10:20", "retorna %1");
+        confere("canat r = g % g;", "%1: canat = g % g ou I-ZERO/I-RANGE @10:13", "retorna %1");
+        confere("lúmë r = dur + lúmë(1, 2);", "%1: lúmë = dur + 500ms ou T-RANGE @10:14", "retorna %1");
+    }
+
+    @Test
+    void bitsSoTemFalhaNosDeslocamentos() {
+        confere("canat_min r = forma_min<8>(byte, g);",
+                "%1: canat_min = forma_min byte, g ou B-SHIFT @10:15", "retorna %1");
+        confere("canat_min r = ye_min<8>(byte, 3);", "%1: canat_min = ye_min byte, 3", "retorna %1");
+        confere("canat_min r = heco_aba<8>(byte, byte);", "%1: canat_min = heco_aba byte, byte", "retorna %1");
     }
 
     @Test

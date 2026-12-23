@@ -107,13 +107,25 @@ final class TradutorExpressoes {
         List<Valor> valores = new ArrayList<>();
         for (int i = 0; i < expressoes.size(); i++) {
             Valor valor = this.avaliar(expressoes.get(i), saida);
-            if (valor instanceof Variavel variavel && variavel.mudaEmChamada()
-                    && expressoes.subList(i + 1, expressoes.size()).stream().anyMatch(TradutorExpressoes::chama)) {
+            if (valor instanceof Variavel variavel
+                    && this.podeMudar(variavel, expressoes.subList(i + 1, expressoes.size()))) {
                 valor = this.calcular(valor.tipo(), new Operacao.Copia(valor), saida);
             }
             valores.add(valor);
         }
         return valores;
+    }
+
+    // O escalar global é copiado diante de qualquer chamada: a cópia custa pouco. O vetor global só
+    // diante de uma chamada que pode escrever nele, direta ou indiretamente, porque copiar até 256
+    // elementos pesa na memória do Mega.
+    private boolean podeMudar(Variavel variavel, List<Expressao> seguintes) {
+        if (!variavel.mudaEmChamada()) {
+            return false;
+        }
+        return seguintes.stream().anyMatch(variavel.tipo() instanceof Vetor
+                ? seguinte -> this.ambiente.alteradaPor(variavel, seguinte)
+                : TradutorExpressoes::chama);
     }
 
     private static boolean chama(Expressao expressao) {
@@ -165,7 +177,12 @@ final class TradutorExpressoes {
         if (tipo == Basico.REAL) {
             return divide ? falha(posicao, CodigoErro.F_ZERO, CodigoErro.F_RANGE) : falha(posicao, CodigoErro.F_RANGE);
         }
-        return divide ? falha(posicao, CodigoErro.I_ZERO, CodigoErro.I_RANGE) : falha(posicao, CodigoErro.I_RANGE);
+        if (!divide) {
+            return falha(posicao, CodigoErro.I_RANGE);
+        }
+        // Só o menor valor com sinal dividido por -1 sai da faixa (22.3); sem sinal, resta o zero.
+        return ((TipoInteiro) tipo).comSinal()
+                ? falha(posicao, CodigoErro.I_ZERO, CodigoErro.I_RANGE) : falha(posicao, CodigoErro.I_ZERO);
     }
 
     private Valor conversao(Conversao conversao, List<Instrucao> saida) {

@@ -26,7 +26,7 @@ public final class Tradutor {
         if (!semantica.semErros() || semantica.tipos().isEmpty()) {
             throw new IllegalArgumentException("Só se traduz um programa sem erros semânticos");
         }
-        return new Tradutor(new Ambiente(semantica.nomes(), semantica.tipos().get())).programa(programa);
+        return new Tradutor(new Ambiente(programa, semantica.nomes(), semantica.tipos().get())).programa(programa);
     }
 
     private ProgramaRi programa(Programa programa) {

@@ -179,15 +179,29 @@ chama acender(led, %3)
 | `vola_canat n` | a contagem é avaliada uma vez; um contador regressivo invisível controla as voltas |
 | `lanca`, `vola_minya` | saltam para `fim Ln` ou `continua Ln` do laço mais interno, mesmo dentro de `car_heco` |
 | `v[i] = x` | índice, verificação do índice, valor e só então a escrita |
+| `v[i]` em expressão | índice avaliado uma vez num temporário, conferido com `índice` e só então lido |
+| `f(a, b)`, `[a, b]` | argumentos e elementos da esquerda para a direita, cada um uma vez, antes da chamada ou da lista |
 
 ## Decisões
 
 - **Constantes.** Uma expressão constante vira o valor já calculado. Uma constante citada pelo nome
   continua pelo nome, para o código gerado ficar legível. As de texto são a exceção: o valor entra
   direto no lugar do uso.
-- **Cópias.** `copia` só aparece quando o operando é uma variável global e um operando seguinte chama
-  uma função, porque só uma função pode mudar uma global no meio da expressão.
+- **Cópias.** Tudo é passado por valor, então só uma função pode mudar uma variável no meio de uma
+  expressão, e só se ela for global. Por isso `copia` só aparece para uma global lida antes de um
+  operando que chama uma função. Locais, parâmetros e constantes nunca são copiados.
+  - Uma global escalar é copiada diante de qualquer chamada posterior. A cópia custa pouco e dispensa
+    saber o que a função faz.
+  - Uma global vetorial só é copiada se a chamada posterior pode escrever nela, diretamente ou por meio
+    das funções que chama. Copiar até 256 elementos pesa na memória do Mega. O tradutor (`Efeitos`)
+    calcula, para cada função, as globais em que ela e as funções que ela chama escrevem. Como a
+    recursão é proibida (§22.6), essa conta sempre termina.
+
+    Exemplo, com `mexe` escrevendo em `vet[0]` e `muda` só em `g`: `usa(vet, mexe())` copia `vet`;
+    `usa(vet, muda())` e `usa(outro, mexe())` não copiam nada.
 - **Falhas.** Uma operação sem falha possível não recebe código: conversão para faixa maior, inteiro para
-  `duinë`, `-` em `duinë` e diferença entre instantes (modular, §22.4).
+  `duinë`, `-` em `duinë` e diferença entre instantes (modular, §22.4). Cada operação traz só os códigos
+  que ela pode produzir. Na divisão e no resto sem sinal resta `I-ZERO`; com sinal, `I-RANGE`
+  continua possível, porque o menor valor dividido por -1 sai da faixa.
 - **Sem otimizações.** O cálculo de constantes já vem da análise semântica. Nenhuma outra
   transformação é feita, então cada verificação da norma aparece na representação.
