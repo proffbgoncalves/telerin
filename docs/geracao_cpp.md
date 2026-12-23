@@ -115,6 +115,6 @@ Num programa válido com `minya_lambë`, nenhuma falha acontece antes de a seria
 
 Os paralelos C++ do próprio enunciado (§6.1.4 e §25.2) e o C++ descrito em §19.2, escritos à mão em `testes/simulador/exemplos/enunciado_*.ino`, produzem no simulador os mesmos eventos dos três pares gerados: o `.esperado` dos pares não depende só do que o compilador faz.
 
-Na primeira versão do script, os 52 programas que ele tinha também foram compilados para `arduino:avr:mega`, sem aviso no código gerado, e os de `testes/geracao/` rodaram no emulador simavr, de onde só se conferiu a saída serial. Ela foi igual à esperada em 24 dos 27; em `04`, `05` e `10` diferem as linhas que dependem do relógio ou das entradas roteirizadas, que o simavr não recebe.
+Os 52 programas do script também foram compilados para `arduino:avr:mega`, sem aviso no código gerado. Os de `testes/geracao/` rodaram ainda no emulador simavr, de onde só se conferiu a saída serial. Ela foi igual à esperada em 24 dos 27; em `04`, `05` e `10` diferem as linhas que dependem do relógio ou das entradas roteirizadas, que o simavr não recebe.
 
 Limitações: nada foi executado em uma placa real, e tempo real, ruído elétrico e a forma de onda do PWM não foram verificados.
