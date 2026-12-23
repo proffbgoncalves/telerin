@@ -93,3 +93,83 @@ Ficam para outras issues:
 
 Para a #20 e a #19 saberem se uma expressão é constante, `ResultadoTipos` e `Sessao` implementam
 `ValoresConstantes` (`valorConstante`, `constanteInteira`, `constante`).
+
+## Recursos do Mega, serial e instantes
+
+Passada `VerificadorRecursos` (pacote `semantica.recursos`):
+`verificar(Programa, ResultadoNomes, Sessao)`. Usa os vínculos da passada de nomes: um nome sem
+vínculo é ignorado nas regras de capacidade e de instante; nos valores que a sessão tipa, um nome sem
+vínculo é bug de quem montou a AST e a sessão lança `IllegalStateException`. Os tipos, as faixas e as constantes vêm da
+`Sessao` da passada de tipos I, que quem chama cria uma por programa (`VerificadorTipos.sessao`) e
+passa para cá depois de `verificarGlobais`. Cada valor que esta passada tipa (valor inicial de
+recurso, valor de `car_duimë`, `car_duinë`, `lúmë_dammë`, `pet`, `pet_lanca` e `pet_min`) é tipado
+uma única vez, com o tipo esperado como contexto (`Sessao.exigir`): o numeral `65` de `pet_min` nasce
+`canat_min`. As mensagens de tipo, de faixa e de duração desses valores (`Tipos incompatíveis`,
+`Valor fora da faixa de canat_min`, `Duração inválida`) são da sessão e saem em
+`sessao.resultado().problemas()`; as regras de hardware saem em `ResultadoRecursos`. Quem integra
+junta as duas listas. Valor que já é `ERRO` não gera segunda mensagem.
+
+| Regra | Seção | Passada | Mensagem | Teste |
+|---|---|---|---|---|
+| `leper(n)` aceita de 0 a 69 | 22.5 | recursos | `Pino digital inválido: 70 (leper aceita de 0 a 69)` | `RegrasDePinoTest` |
+| `leper_duinë(n)` aceita de 0 a 15 | 22.5 | recursos | `Canal analógico inválido: 16 (leper_duinë aceita de 0 a 15)` | `RegrasDePinoTest` |
+| `leper_duinë` só serve a `duinë_mapa` | 22.5 | recursos | `leper_duinë só serve a duinë_mapa: led` | `RegrasDePinoTest` |
+| `duinë_mapa` exige `leper_duinë` | 22.5 | recursos | `duinë_mapa exige leper_duinë: sensor` | `RegrasDePinoTest` |
+| Conflito de pino físico: 54 a 69 são A0 a A15; o segundo recurso recebe o erro (e26) | 22.5 | recursos | `Conflito de pino físico 54: b usa o mesmo pino de a` | `RegrasDePinoTest`, `VerificadorRecursosTest` |
+| `leper_car` exige valor inicial `duimë` ou `dammë` (e27); o tipo do valor é conferido pela sessão (`exigir` com `duimë_dammë`) | 22.5 | recursos + tipos | `Valor inicial obrigatório: led (leper_car exige duimë ou dammë)`; `Tipos incompatíveis: esperado duimë_dammë recebido canat` | `RegrasDePinoTest` |
+| `duinë_car` exige valor inicial de 0 a 255, calculado em `canat_min` pela sessão (`100 + 100` vale, `255 + 1` e `-1` não; a faixa é da sessão) | 22.5 | recursos + tipos | `Valor inicial obrigatório: m (duinë_car exige um canat_min de 0 a 255)`; `Valor fora da faixa de canat_min: 256`; `Tipos incompatíveis: esperado canat_min recebido duinë`; `Valor inicial de duinë_car deve ser um inteiro constante: m` (salvaguarda, sem teste: só se a sessão aceitar um valor fechado e não souber calculá-lo) | `RegrasDePinoTest` (as demais mensagens) |
+| `duinë_car` só em pino PWM (2 a 13 ou 44 a 46) (e25) | 22.5 | recursos | `Pino sem PWM: 22 (duinë_car aceita 2 a 13 ou 44 a 46)` | `RegrasDePinoTest`, `VerificadorRecursosTest` |
+| Valor inicial de recurso é fechado: sem nomes, chamadas nem leituras | 22.2 | recursos | `Valor inicial de recurso deve ser fechado, sem nomes, chamadas nem leituras: led` | `RegrasDePinoTest` |
+| Entradas (`leper_mapa`, `leper_duimë`, `duinë_mapa`) proíbem inicializador | 22.5 | recursos | `Entrada não admite valor inicial: botao` | `RegrasDePinoTest` |
+| Com serial em uso, os pinos físicos 0 e 1 são reservados (e28) | 22.5 | recursos | `Pino reservado pela serial: 1 (os pinos 0 e 1 são da UART0)` | `RegrasDePinoTest`, `VerificadorRecursosTest` |
+| Qualquer operação serial no arquivo (`pet`, `pet_lanca`, `pet_min`, `mapa`, `minya_lambë`, mesmo em função não chamada) exige `minya_lambë` em `minya` | 10.2, 22.5 | recursos | `Operação serial exige minya_lambë como primeiro item de minya` | `RegrasDeSerialTest` |
+| `minya_lambë` é o primeiro item de `minya`: declaração ou comando antes é erro (e20) | 10.2, 22.5 | recursos | `minya_lambë deve ser o primeiro item de minya` | `RegrasDeSerialTest`, `VerificadorRecursosTest` |
+| Exatamente um `minya_lambë` | 22.5 | recursos | `minya_lambë repetido: só um é permitido` | `RegrasDeSerialTest` |
+| `minya_lambë` proibido fora do topo de `minya` (funções, `vola`, blocos aninhados) | 22.5 | recursos | `minya_lambë só é permitido como primeiro item de minya` | `RegrasDeSerialTest` |
+| Taxa serial: 9600, 19200, 38400, 57600 ou 115200 (decimal, hexadecimal ou binário) | 22.5 | recursos | `Taxa serial inválida: 1200 (use 9600, 19200, 38400, 57600 ou 115200)` | `RegrasDeSerialTest` |
+| `ela car_duimë` só escreve em `leper_car` (e14) | 22.5 | recursos | `Recurso inadequado para car_duimë: botao é leper_mapa, exige leper_car` | `RegrasDeCapacidadeTest`, `VerificadorRecursosTest` |
+| O valor de `ela car_duimë` é `duimë_dammë` (e13: `né` não vale) | 22.5 | recursos + tipos | `Tipos incompatíveis: esperado duimë_dammë recebido né_lambë` (posição do valor) | `RegrasDeValoresTest`, `VerificadorRecursosTest` |
+| O valor de `ela car_duinë` é `canat_min` (de 0 a 255; `aba_né`, `duinë`, `canat` e `256` não valem) | 22.5 | recursos + tipos | `Tipos incompatíveis: esperado canat_min recebido canat`; `Valor fora da faixa de canat_min: 256` | `RegrasDeValoresTest` |
+| O valor de `ela lúmë_dammë` é `lúmë` (e23: `lúmë(1, 3)` não é inteiro em milissegundos) | 22.4, 22.8 | recursos + tipos | `Duração inválida: lúmë(1, 3)`; `Tipos incompatíveis: esperado lúmë recebido canat` | `RegrasDeValoresTest`, `VerificadorRecursosTest` |
+| O valor de `ela pet_min` é `canat_min` (`65` vale, `300` não) | 22.5 | recursos + tipos | `Valor fora da faixa de canat_min: 300`; `Tipos incompatíveis: esperado canat_min recebido lambë` | `RegrasDeValoresTest` |
+| `ela pet` e `ela pet_lanca` imprimem inteiros, texto, lógicos, níveis, durações e `duinë`; não imprimem instante, vetor, recurso, opcional nem procedimento | 22.5 | recursos | `Tipo não imprimível: lúmë<lúmë_min>` (idem `mapa_min`, `[canat; 3]`, `leper_car`) | `RegrasDeValoresTest` |
+| `ela car_duinë` só escreve em `duinë_car` | 22.5 | recursos | `Recurso inadequado para car_duinë: led é leper_car, exige duinë_car` | `RegrasDeCapacidadeTest` |
+| `mapa_duimë` só lê `leper_mapa` ou `leper_duimë` | 22.5 | recursos | `Recurso inadequado para mapa_duimë: led é leper_car, exige leper_mapa ou leper_duimë` | `RegrasDeCapacidadeTest` |
+| `mapa_duinë` só lê `duinë_mapa` | 22.5 | recursos | `Recurso inadequado para mapa_duinë: botao é leper_mapa, exige duinë_mapa` | `RegrasDeCapacidadeTest` |
+| Argumento de parâmetro de recurso é só o nome de um recurso ou parâmetro de capacidade | 22.5 | recursos | `Argumento do parâmetro saida deve ser o nome de um recurso duinë_car` | `RegrasDeCapacidadeTest` |
+| Capacidade do argumento idêntica à do parâmetro | 22.5 | recursos | `Parâmetro saida exige duinë_car, mas led é leper_car` | `RegrasDeCapacidadeTest` |
+| Instante global adiado não é lido antes de receber valor (e33) | 22.2 | recursos | `Instante global lido antes de ser inicializado: inicio` | `RegrasDeInstanteTest`, `VerificadorRecursosTest` |
+| Chamada de função do usuário proibida em `minya` até os instantes adiados serem inicializados (inclusive em expressões) | 18.2.6, 22.2 | recursos | `Chamada de função do usuário antes de inicializar os instantes globais: g` | `RegrasDeInstanteTest` |
+| A primeira atribuição do instante vem numa sequência incondicional de atribuições no início de `minya` (depois do `minya_lambë`); outro item antes de completá-la a interrompe | 22.2 | recursos | `Instante global deve ser atribuído antes de qualquer outro comando de minya: inicio` | `RegrasDeInstanteTest` |
+| Todo instante adiado recebe valor em `minya` | 22.2 | recursos | `Instante global nunca recebe valor em minya: inicio` | `RegrasDeInstanteTest` |
+
+Esta passada só funciona com os vínculos dos usos de nomes (passada de nomes II): um nome sem vínculo
+é ignorado pelas regras de capacidade e de instante, e uma atribuição em `minya` cujo destino não tem vínculo suspende em silêncio a
+verificação dos instantes (o nome já é erro da passada de nomes; uma segunda mensagem aqui seria
+cascata). Sem esses vínculos, as regras de capacidade (e14), de argumento de recurso e de leitura de
+instante (e33) não disparam, e a sessão de tipos exige vínculo para todo nome que ela tipa.
+
+Decisões:
+
+- `leper_car`: o valor inicial fechado é tipado por `Sessao.exigir(valor, duimë_dammë)`; a mensagem de
+  tipo é da sessão e não há mais "deve ser duimë ou dammë" nesta passada (um só dono por mensagem).
+- `duinë_car`: a faixa e o tipo do valor inicial são da sessão (`exigir(valor, canat_min)`). Esta
+  passada só acrescenta a salvaguarda "deve ser um inteiro constante", que não aparece com a
+  aritmética de hoje.
+- A taxa de `minya_lambë` é um numeral (`Inteiro`), não uma expressão: a conferência das cinco taxas
+  fica em `RegrasDeSerial`, sem passar pela sessão, e não há mensagem duplicada.
+- `pet` e `pet_lanca` seguem a seção 22.5 ao pé da letra: aceitam inteiros (qualquer largura),
+  texto, `né_lambë`, `duimë_dammë`, `lúmë` (milissegundos) e `duinë`; recusam `lúmë<lúmë_min>`
+  (instante), vetor, recurso, `mapa_min` (opcional) e valor sem resultado. Leitura serial é
+  `mapa_min`: para imprimi-la, use `mapa han x` (a variável de `han` é `canat_min`).
+- `minya_lambë` fora de `minya` (função, `vola`, bloco aninhado) gera só "só é permitido como primeiro
+  item de minya": a mensagem "exige minya_lambë" só aparece quando não há nenhum `minya_lambë` no
+  arquivo.
+- Leitura serial dentro de um inicializador global ou de recurso não conta como uso da serial: esses
+  valores são fechados (seção 22.2) e a leitura já é rejeitada ali.
+
+Fora desta passada: "só se subtrai instante de instante" e "sem comparação de instantes" ficam com a
+passada de tipos de expressões; o valor das demais atribuições, declarações e retornos, com a passada
+de comandos. Recurso retornado ou guardado em vetor: `ConversorDeTipos` já recusa o tipo de recurso
+como retorno, variável e elemento de vetor; usar o nome de um recurso como valor (`auta motor;`,
+`[motor]`) depende da categoria do nome (passada de nomes II) e da passada de comandos.
