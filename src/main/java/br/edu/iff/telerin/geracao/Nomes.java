@@ -18,8 +18,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 // Nome C++ de cada nome Telerin do programa. Nomes diferentes nunca viram o mesmo nome, e nenhum
-// coincide com uma palavra de C++, com o que Arduino.h define (macros inclusive) ou com o prefixo
-// tel_, que é do gerador. Um nome que já serve em C++ não muda.
+// coincide com uma palavra de C++, com o que Arduino.h define (macros inclusive), com os símbolos
+// que o core define fora dele (serialEvent, timer0_millis...), com a guarda de telerin_rt.h ou com
+// o prefixo tel_, que é do gerador. Um nome que já serve em C++ não muda.
 final class Nomes {
 
     private static final String RESERVADOS = "/arduino/nomes_reservados.txt";
