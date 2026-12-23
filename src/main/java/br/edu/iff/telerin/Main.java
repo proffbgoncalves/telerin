@@ -1,5 +1,8 @@
 package br.edu.iff.telerin;
 
+import br.edu.iff.telerin.ast.Programa;
+import br.edu.iff.telerin.semantica.AnalisadorSemantico;
+import br.edu.iff.telerin.semantica.ResultadoSemantico;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -13,44 +16,58 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.antlr.v4.runtime.BaseErrorListener;
-import org.antlr.v4.runtime.CharStreams;
+import java.util.Arrays;
+import java.util.Optional;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.RecognitionException;
-import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.Token;
-import org.antlr.v4.runtime.misc.ParseCancellationException;
-import org.antlr.v4.runtime.tree.ParseTree;
 
 public final class Main {
 
-    private static final PrintStream OUT =
-            new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
-    private static final PrintStream ERR =
-            new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
-
     private static final String EXEMPLO = "/exemplo.tel";
 
-    private enum Modo { ARVORE, LISP, TOKENS }
+    private enum Modo {
+        COMPLETO(""),            // até a semântica; imprime a árvore do parser
+        TOKENS("--tokens"),      // só o lexer
+        SINTATICO("--sintatico"), // até o parser; imprime a árvore
+        LISP("--lisp"),          // até o parser; árvore em uma linha
+        AST("--ast"),            // até a construção da AST
+        SIMBOLOS("--simbolos");  // até a semântica; imprime a tabela de símbolos
+
+        private final String opcao;
+
+        Modo(String opcao) {
+            this.opcao = opcao;
+        }
+    }
 
     private Main() {
     }
 
     public static void main(String[] args) {
-        Modo modo = Modo.ARVORE;
+        PrintStream saida = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
+        PrintStream erros = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
+        int codigo = executar(args, saida, erros);
+        if (codigo != 0) {
+            System.exit(codigo);
+        }
+    }
+
+    // 0: sem erros; 1: erro de leitura ou do programa Telerin; 2: uso incorreto.
+    static int executar(String[] args, PrintStream saida, PrintStream erros) {
+        Modo modo = Modo.COMPLETO;
         String caminho = null;
         for (String arg : args) {
-            if (arg.equals("--tokens") || arg.equals("--lisp")) {
-                if (modo != Modo.ARVORE) {
-                    uso();
+            if (arg.startsWith("--")) {
+                Optional<Modo> pedido = modoDe(arg);
+                if (pedido.isEmpty() || modo != Modo.COMPLETO) {
+                    return uso(erros);
                 }
-                modo = arg.equals("--tokens") ? Modo.TOKENS : Modo.LISP;
-                continue;
+                modo = pedido.get();
+            } else if (caminho != null) {
+                return uso(erros);
+            } else {
+                caminho = arg;
             }
-            if (arg.startsWith("--") || caminho != null) {
-                uso();
-            }
-            caminho = arg;
         }
 
         String nome = caminho != null ? caminho : "exemplo.tel";
@@ -58,65 +75,60 @@ public final class Main {
         try {
             fonte = lerUtf8Estrito(caminho != null ? Files.readAllBytes(Path.of(caminho)) : lerExemplo());
         } catch (IOException e) {
-            ERR.printf("%s: erro de leitura: %s%n", nome, e.getMessage());
-            System.exit(1);
-            return;
+            erros.printf("%s: erro de leitura: %s%n", nome, e.getMessage());
+            return 1;
         }
+        return analisar(modo, new AnaliseSintatica(fonte, nome, erros), saida, erros);
+    }
 
-        TelerinLexer lexer = new TelerinLexer(CharStreams.fromString(fonte, nome));
-        ColetorErros errosLexicos = new ColetorErros(nome, "léxico", ERR);
-        lexer.removeErrorListeners();
-        lexer.addErrorListener(errosLexicos);
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-        tokens.fill();
-
+    private static int analisar(Modo modo, AnaliseSintatica analise, PrintStream saida, PrintStream erros) {
         if (modo == Modo.TOKENS) {
-            imprimirTokens(tokens);
+            imprimirTokens(analise.tokens(), saida);
+            if (analise.errosLexicos() == 0) {
+                return 0;
+            }
         }
-        if (errosLexicos.getTotal() > 0) {
-            ERR.printf("%d erro(s) léxico(s) em %s%n", errosLexicos.getTotal(), nome);
-            System.exit(1);
+        Optional<TelerinParser.ProgramaContext> arvore = analise.programa();
+        if (arvore.isEmpty()) {
+            return 1;
         }
-        if (modo == Modo.TOKENS) {
-            return;
+        switch (modo) {
+            case SINTATICO -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore.get());
+            case LISP -> saida.println(arvore.get().toStringTree(analise.parser()));
+            case AST -> new ImpressoraAst(saida).imprimir(ConstrutorAst.construir(arvore.get()));
+            case COMPLETO, SIMBOLOS -> {
+                return analisarSemantica(modo, analise, arvore.get(), saida, erros);
+            }
+            case TOKENS -> throw new IllegalStateException("--tokens não chega ao parser");
         }
+        return 0;
+    }
 
-        TelerinParser parser = new TelerinParser(tokens);
-        ColetorErros errosSintaticos = new ColetorErros(nome, "sintático", ERR);
-        parser.removeErrorListeners();
-        parser.addErrorListener(errosSintaticos);
-        parser.addErrorListener(new PararNoPrimeiroErro());
-        parser.setErrorHandler(new EstrategiaErros());
-        ParseTree arvore;
-        try {
-            arvore = parser.programa();
-        } catch (ParseCancellationException e) {
-            arvore = null;
+    // Com erro semântico, nada sai em 'saida': o programa inválido não produz resultado utilizável.
+    private static int analisarSemantica(Modo modo, AnaliseSintatica analise,
+            TelerinParser.ProgramaContext arvore, PrintStream saida, PrintStream erros) {
+        Programa programa = ConstrutorAst.construir(arvore);
+        ResultadoSemantico resultado = AnalisadorSemantico.analisar(programa);
+        if (!resultado.semErros()) {
+            resultado.problemas().forEach(problema -> erros.println(problema.formatar(analise.nome())));
+            erros.printf("%d erro(s) semântico(s) em %s%n", resultado.problemas().size(), analise.nome());
+            return 1;
         }
-
-        if (arvore == null || errosSintaticos.getTotal() > 0) {
-            ERR.printf("erro sintático em %s; análise interrompida%n", nome);
-            System.exit(1);
-        }
-        if (modo == Modo.LISP) {
-            OUT.println(arvore.toStringTree(parser));
+        if (modo == Modo.SIMBOLOS) {
+            new TabelaDeSimbolos(programa, resultado.nomes()).imprimir(saida);
         } else {
-            new ArvoreSintatica(parser, OUT).imprimir(arvore);
+            new ArvoreSintatica(analise.parser(), saida).imprimir(arvore);
         }
+        return 0;
     }
 
-    // Para no primeiro erro sintático: os seguintes costumam ser efeito em cascata.
-    private static final class PararNoPrimeiroErro extends BaseErrorListener {
-        @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object simboloOfensor,
-                int linha, int coluna, String mensagem, RecognitionException e) {
-            throw new ParseCancellationException(mensagem, e);
-        }
+    private static Optional<Modo> modoDe(String opcao) {
+        return Arrays.stream(Modo.values()).filter(modo -> modo.opcao.equals(opcao)).findFirst();
     }
 
-    private static void uso() {
-        ERR.println("uso: Main [--tokens | --lisp] [arquivo.tel]");
-        System.exit(2);
+    private static int uso(PrintStream erros) {
+        erros.println("uso: Main [--tokens | --sintatico | --lisp | --ast | --simbolos] [arquivo.tel]");
+        return 2;
     }
 
     private static byte[] lerExemplo() throws IOException {
@@ -166,10 +178,10 @@ public final class Main {
                 linha, coluna, bytes[entrada.position()] & 0xFF);
     }
 
-    private static void imprimirTokens(CommonTokenStream tokens) {
+    private static void imprimirTokens(CommonTokenStream tokens, PrintStream saida) {
         for (Token token : tokens.getTokens()) {
             String texto = token.getType() == Token.EOF ? "" : "'" + visivel(token.getText()) + "'";
-            OUT.printf("%7s  %-20s %s%n",
+            saida.printf("%7s  %-20s %s%n",
                     token.getLine() + ":" + (token.getCharPositionInLine() + 1),
                     TelerinLexer.VOCABULARY.getSymbolicName(token.getType()),
                     texto);

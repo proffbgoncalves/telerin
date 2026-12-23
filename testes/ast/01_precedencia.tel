@@ -1,0 +1,8 @@
+// Objetivo: a precedência vira a forma da árvore: 2 * 3 fica abaixo da soma e
+// os parênteses mudam a árvore sem gerar nó (seção 23.3).
+hauda cava {}
+minya cava {
+    canat a = 1 + 2 * 3;
+    a = (1 + 2) * 3;
+}
+vola cava {}

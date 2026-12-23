@@ -11,33 +11,45 @@ src/main/antlr4/br/edu/iff/telerin/
     TelerinLexer.g4       gramática léxica
     TelerinParser.g4      gramática sintática
 src/main/java/br/edu/iff/telerin/
-    Main.java             roda o lexer e o parser
+    Main.java             linha de comando
+    AnaliseSintatica.java do texto à árvore do parser
+    ConstrutorAst.java    da árvore do parser à AST
+    ImpressoraAst.java    imprime a AST (--ast)
+    TabelaDeSimbolos.java imprime os símbolos (--simbolos)
     ColetorErros.java     imprime os erros
     EstrategiaErros.java  mensagens de erro sintático em português
     ArvoreSintatica.java  imprime a árvore sintática
+    ast/                  nós da árvore sintática abstrata (docs/ast_nos.md)
+    semantica/            análise semântica: tipos, símbolos, escopos e passadas (docs/regras_semanticas.md)
 src/main/resources/exemplo.tel   exemplo usado sem argumentos
 testes/lexico/            testes da análise léxica
 testes/sintatico/         testes da análise sintática
+testes/semantico/         testes da análise semântica
+testes/ast/               exemplos da AST com a saída esperada
 ```
 
 ## Compilar e executar
 
-Requisitos: JDK 20+ e Maven.
+Requisitos: JDK 21+ e Maven.
 
 ```bash
-mvn clean package
-java -jar target/telerin.jar testes/sintatico/validos/03_funcoes.tel            # árvore indentada
+mvn clean package                                                               # compila e roda os testes JUnit
+java -jar target/telerin.jar testes/semantico/validos/03_funcoes.tel            # análise completa; imprime a árvore do parser
+java -jar target/telerin.jar --sintatico testes/sintatico/validos/03_funcoes.tel # para depois do parser
 java -jar target/telerin.jar --lisp testes/sintatico/validos/03_funcoes.tel     # árvore em uma linha
 java -jar target/telerin.jar --tokens testes/lexico/validos/01_programa_ola.tel # só os tokens
+java -jar target/telerin.jar --ast testes/ast/01_precedencia.tel                 # AST com posições
+java -jar target/telerin.jar --simbolos testes/semantico/validos/03_funcoes.tel # tabela de símbolos
 sh testes/sintatico/rodar.sh                                                     # todos os testes sintáticos
+sh testes/semantico/rodar.sh                                                     # todos os testes semânticos
 ```
 
-Os erros saem como `arquivo:linha:coluna: erro léxico: descrição` ou `... erro sintático: descrição`. Se houver erro léxico, o parser não é executado.
+Os erros saem como `arquivo:linha:coluna: erro léxico: descrição` `... erro sintático: descrição` ou `... erro semântico: descrição`. A análise para na primeira fase com erro, e nada sai na saída padrão (exceto os tokens em `--tokens`).
 
 | Código de saída | Significado |
 |---|---|
 | 0 | sem erros |
-| 1 | erro de leitura, léxico ou sintático |
+| 1 | erro de leitura, léxico, sintático ou semântico |
 | 2 | uso incorreto |
 
 ## Precedência das expressões
@@ -53,3 +65,24 @@ Os erros saem como `arquivo:linha:coluna: erro léxico: descrição` ou `... err
 | 7 (maior) | `expressaoPrimaria` | literais, nomes, chamadas, vetores, leituras, parênteses | - |
 
 `a < b < c` é erro sintático. Erros de tipo, escopo e faixa de valores ficam para a análise semântica, então esses programas passam pelo parser (`testes/sintatico/semanticos/`).
+
+## Árvore do parser e AST
+
+A árvore do parser repete a gramática: tem um nó para cada regra aplicada e cada token, inclusive `cava`, `;` e os níveis de precedência por onde a expressão só passou. A AST guarda o que o programa significa. Em `canat a = 1 + 2 * 3;`, o token `1` está nove níveis abaixo de `expressao` na árvore do parser; na AST é filho direto da soma:
+
+```text
+Variavel a: canat @5:5
+  Binaria SOMA @5:15 operador @5:17
+    Literal INTEIRO 1 @5:15
+    Binaria MULTIPLICACAO @5:19 operador @5:21
+      Literal INTEIRO 2 @5:19
+      Literal INTEIRO 3 @5:23
+```
+
+| Trecho | Na AST |
+|---|---|
+| `canat a = ... ;` | `Variavel` com nome, tipo e inicializador; `=` e `;` somem |
+| `1 + 2 * 3` | `Binaria SOMA` com a `Binaria MULTIPLICACAO` à direita: a precedência virou a forma da árvore |
+| `(1 + 2) * 3` | a soma passa a ser filha da multiplicação; os parênteses não geram nó |
+
+Cada nó guarda a linha e a coluna do seu primeiro token (`@linha:coluna`), e a operação binária guarda também a do operador, para os diagnósticos. Os tipos de nós estão em `docs/ast_nos.md`; os exemplos da seção 23.3 (precedência, laço e função com chamada), em `testes/ast/`.

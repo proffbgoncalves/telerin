@@ -12,7 +12,7 @@ sh testes/sintatico/rodar.sh
 Para ver a árvore ou o erro de um arquivo:
 
 ```bash
-java -jar target/telerin.jar testes/sintatico/validos/e09_secao25_programa_completo.tel
+java -jar target/telerin.jar --sintatico testes/sintatico/validos/e09_secao25_programa_completo.tel
 java -jar target/telerin.jar --lisp testes/sintatico/validos/01_estrutura_minima.tel
 ```
 

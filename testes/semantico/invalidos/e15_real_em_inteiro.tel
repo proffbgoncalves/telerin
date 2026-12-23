@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Tipos incompatíveis: esperado canat_min recebido duinë
+// Objetivo: canat_min valor = 1.5; (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    canat_min valor = 1.5;
+}

@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 4: Pino sem PWM: 22
+// Objetivo: PWM no pino 22 (seção 22.8).
+hauda cava {
+    duinë_car motor = leper(22) : 0;
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

@@ -1,0 +1,10 @@
+// Esperado: erro semântico na linha 5: Recursão proibida: a -> a
+// Objetivo: função que chama a si mesma (seção 22.6).
+hauda cava {}
+car canat a() cava {
+    auta a();
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

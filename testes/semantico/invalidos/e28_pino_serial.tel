@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 4: Pino reservado pela serial: 1
+// Objetivo: pino 1 usado com serial ativa (seção 22.8).
+hauda cava {
+    leper_car tx = leper(1) : dammë;
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

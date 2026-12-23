@@ -1,0 +1,11 @@
+// Esperado: erro semântico na linha 10: Recurso inadequado para car_duimë: botao é leper_mapa, exige leper_car
+// Objetivo: ela car_duimë duimë han botao; com botao de entrada (seção 26.3).
+hauda cava {
+    leper_mapa botao = leper(2);
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    ela car_duimë duimë han botao;
+}

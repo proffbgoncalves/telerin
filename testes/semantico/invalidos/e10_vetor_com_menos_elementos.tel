@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Lista vetorial espera 3 elemento(s), recebeu 2
+// Objetivo: [canat_min; 3] valores = [1, 2]; (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    [canat_min; 3] valores = [1, 2];
+}

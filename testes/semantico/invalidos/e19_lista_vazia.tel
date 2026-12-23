@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Lista vetorial vazia
+// Objetivo: [] como lista vetorial (seção 22.8).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    [canat_min; 1] v = [];
+}

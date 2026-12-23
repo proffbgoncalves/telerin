@@ -1,0 +1,14 @@
+// Objetivo: um laço com comandos internos (seção 23.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    vola_delia (canat i = 0; i < 3; i = i + 1) cava {
+        né_cava i == 1 cava {
+            vola_minya;
+        } heco cava {
+            ela pet_lanca i;
+        }
+    }
+}

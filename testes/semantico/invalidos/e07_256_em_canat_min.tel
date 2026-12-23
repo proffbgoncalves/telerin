@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Valor fora da faixa de canat_min: 256
+// Objetivo: canat_min valor = 256; (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    canat_min valor = 256;
+}

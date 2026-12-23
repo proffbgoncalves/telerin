@@ -1,0 +1,27 @@
+// Objetivo: retorno garantido por né_cava com heco, por car_heco com padrão
+// e por auta depois de um né_cava sem heco (seção 22.6).
+// Esperado: aceito pela semântica.
+hauda cava {}
+car canat sinal(canat x) cava {
+    né_cava x > 0 cava {
+        auta 1;
+    } heco cava {
+        auta 0;
+    }
+}
+car canat codigo(canat x) cava {
+    car_heco x cava {
+        car_min 1 cava { auta 10; }
+        heco cava { auta 0; }
+    }
+}
+car canat limitar(canat x) cava {
+    né_cava x > 9 cava {
+        auta 9;
+    }
+    auta x;
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

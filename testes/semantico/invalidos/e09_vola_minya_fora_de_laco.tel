@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: vola_minya fora de laço
+// Objetivo: vola_minya; direto em vola (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    vola_minya;
+}

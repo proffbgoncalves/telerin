@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Condição deve ser né_lambë: canat
+// Objetivo: né_cava 1 cava {} (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    né_cava 1 cava {}
+}

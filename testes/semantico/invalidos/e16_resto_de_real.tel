@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Operador % incompatível com duinë e duinë
+// Objetivo: duinë valor = 5.0 % 2.0; (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    duinë valor = 5.0 % 2.0;
+}

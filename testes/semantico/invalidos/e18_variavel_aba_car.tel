@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Tipo inválido para variável: aba_car
+// Objetivo: aba_car como tipo de variável (seção 22.8).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    aba_car nada = 1;
+}

@@ -1,0 +1,16 @@
+Programa @3:1
+  minya: Bloco @4:7
+    Variavel a: canat @5:5
+      Binaria SOMA @5:15 operador @5:17
+        Literal INTEIRO 1 @5:15
+        Binaria MULTIPLICACAO @5:19 operador @5:21
+          Literal INTEIRO 2 @5:19
+          Literal INTEIRO 3 @5:23
+    Atribuicao @6:5
+      Nome a @6:5
+      Binaria MULTIPLICACAO @6:9 operador @6:17
+        Binaria SOMA @6:10 operador @6:12
+          Literal INTEIRO 1 @6:10
+          Literal INTEIRO 2 @6:14
+        Literal INTEIRO 3 @6:19
+  vola: Bloco @8:6
