@@ -1,0 +1,66 @@
+package br.edu.iff.telerin.ri;
+
+import static java.util.Objects.requireNonNull;
+
+import br.edu.iff.telerin.ast.AcessoVetor;
+import br.edu.iff.telerin.ast.Expressao;
+import br.edu.iff.telerin.ast.No;
+import br.edu.iff.telerin.semantica.constantes.ValorConstante;
+import br.edu.iff.telerin.semantica.nomes.ResultadoNomes;
+import br.edu.iff.telerin.semantica.simbolo.Simbolo;
+import br.edu.iff.telerin.semantica.tipo.TipoSemantico;
+import br.edu.iff.telerin.semantica.tipos.ResultadoTipos;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+// O que a tradução consulta: os resultados da semântica e a variável criada para cada símbolo.
+// Só serve para um programa sem erros, então uma informação que falta é defeito do compilador.
+final class Ambiente {
+
+    private final ResultadoNomes nomes;
+    private final ResultadoTipos tipos;
+    private final Map<Simbolo, Variavel> variaveis = new HashMap<>();
+
+    Ambiente(ResultadoNomes nomes, ResultadoTipos tipos) {
+        this.nomes = requireNonNull(nomes, "nomes");
+        this.tipos = requireNonNull(tipos, "tipos");
+    }
+
+    Simbolo simbolo(No no) {
+        return this.nomes.simboloDe(no).orElseThrow(() -> faltando("símbolo", no));
+    }
+
+    Variavel declarar(No declaracao, Variavel.Especie especie) {
+        Simbolo simbolo = this.simbolo(declaracao);
+        Variavel variavel = new Variavel(simbolo.nome(), simbolo.tipo(), especie);
+        this.variaveis.put(simbolo, variavel);
+        return variavel;
+    }
+
+    Variavel variavel(No uso) {
+        Variavel variavel = this.variaveis.get(this.simbolo(uso));
+        if (variavel == null) {
+            throw faltando("declaração", uso);
+        }
+        return variavel;
+    }
+
+    TipoSemantico tipo(Expressao expressao) {
+        return this.tipos.tipoDe(expressao).orElseThrow(() -> faltando("tipo", expressao));
+    }
+
+    // O numeral leva o tipo com que foi calculado; os demais valores, o tipo da expressão.
+    Optional<Imediato> constante(Expressao expressao) {
+        return this.tipos.valorConstante(expressao).map(valor -> new Imediato(valor,
+                valor instanceof ValorConstante.Inteiro inteiro ? inteiro.tipo() : this.tipo(expressao)));
+    }
+
+    boolean indiceNaoConferido(AcessoVetor acesso) {
+        return this.tipos.exigeVerificacaoDeLimites(acesso);
+    }
+
+    private static IllegalStateException faltando(String informacao, No no) {
+        return new IllegalStateException("Sem " + informacao + " para o nó em " + no.posicao() + ": " + no);
+    }
+}
