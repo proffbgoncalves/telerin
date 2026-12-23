@@ -121,6 +121,19 @@ Ficam para outras issues:
 Para a #20 e a #19 saberem se uma expressão é constante, `ResultadoTipos` e `Sessao` implementam
 `ValoresConstantes` (`valorConstante`, `constanteInteira`, `constante`).
 
+## Passada de fluxo: laços, retornos e recursão
+
+`VerificadorFluxo.verificar(programa, nomes)`, sobre a AST já vinculada. Verifica todos os corpos,
+inclusive os de funções nunca chamadas e o código depois de um `auta`.
+
+| Regra | Seção | Passada | Mensagem | Teste |
+|---|---|---|---|---|
+| `lanca` só dentro de laço explícito; seleção e o bloco `vola` não contam (e08) | 22.6 | fluxo | `lanca fora de laço` | `VerificadorFluxoTest` |
+| `vola_minya` só dentro de laço explícito (e09) | 22.6 | fluxo | `vola_minya fora de laço` | `VerificadorFluxoTest` |
+| O contexto de laço não atravessa função (e22) | 22.7 | fluxo | `lanca fora de laço` | `VerificadorFluxoTest` |
+| Função com resultado retorna em todos os caminhos: `né_cava` só garante com `heco`, `car_heco` só com padrão, laço nunca (e35) | 22.6 | fluxo | `Nem todos os caminhos retornam: f` (no nome da função) | `VerificadorFluxoTest` |
+| Recursão direta (e36) e indireta (e29) proibidas | 18.2.6, 22.6 | fluxo | `Recursão proibida: a -> b -> a` (na chamada que fecha o ciclo) | `VerificadorFluxoTest` |
+
 ## Recursos do Mega, serial e instantes
 
 Passada `VerificadorRecursos` (pacote `semantica.recursos`):

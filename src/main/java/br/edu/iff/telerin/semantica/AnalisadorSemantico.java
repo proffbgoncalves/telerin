@@ -3,6 +3,7 @@ package br.edu.iff.telerin.semantica;
 import static java.util.Objects.requireNonNull;
 
 import br.edu.iff.telerin.ast.Programa;
+import br.edu.iff.telerin.semantica.fluxo.VerificadorFluxo;
 import br.edu.iff.telerin.semantica.nomes.ResolvedorCorpos;
 import br.edu.iff.telerin.semantica.nomes.ResultadoNomes;
 import br.edu.iff.telerin.semantica.recursos.VerificadorRecursos;
@@ -23,7 +24,7 @@ public final class AnalisadorSemantico {
         if (!nomes.semErrosDeNomes()) {
             return new ResultadoSemantico(nomes, nomes.problemas());
         }
-        List<Diagnostico> problemas = new ArrayList<>();
+        List<Diagnostico> problemas = new ArrayList<>(VerificadorFluxo.verificar(programa, nomes));
         VerificadorTipos.Sessao sessao = VerificadorTipos.sessao(nomes);
         sessao.verificarGlobais(programa);
         problemas.addAll(new VerificadorRecursos().verificar(programa, nomes, sessao).problemas());
