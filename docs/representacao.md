@@ -21,7 +21,7 @@ resolve o problema separando cada operação numa instrução própria:
 ```
 %1: canat = copia g
 %2: canat = chama muda()
-%3: canat = %1 + %2 ou I-RANGE @7:19
+%3: canat = %1 + %2 ou I-RANGE @12:21
 ```
 
 Cada operação que pode falhar carrega o código da falha e a posição do operador no fonte, que é o que
@@ -42,25 +42,128 @@ Duas variáveis são a mesma só se forem o mesmo objeto, porque blocos irmãos 
 O controle de fluxo continua estruturado, sem rótulos soltos nem blocos básicos. O alvo é C++, que tem
 `if` e `for`; desmontar o controle em saltos só obrigaria o gerador a remontá-lo.
 
+## Por que três endereços e não a AST anotada
+
+A §23.5 aceita as duas saídas. A AST anotada deixaria para o gerador três decisões que a norma
+amarra: em que ordem avaliar, onde guardar um valor que uma chamada posterior pode mudar e onde
+inserir cada verificação de execução. Na representação essas decisões já estão tomadas e aparecem no
+texto impresso, então dá para conferir cada uma sem olhar o C++. O preço é um temporário por
+operação, que o compilador C++ elimina.
+
 ## Formas impressas
 
-`%n` é um temporário criado pela tradução, numerado por rotina.
+`%n` é um temporário criado pela tradução. Temporários e laços são numerados dentro de cada rotina
+(função, `minya` ou `vola`), a partir de 1. Os demais nomes são os do fonte.
 
 | Forma | Significado |
 |---|---|
 | `x: T = v` | declara `x` com um valor ou com o resultado de uma operação |
 | `x := v`, `v[i] := x` | atribuição |
-| `a + b ou I-RANGE @l:c` | operação verificada; sem `ou`, ela não tem como falhar |
-| `converte v: T` | conversão explícita a partir do tipo `T` |
+| `a + b ou I-RANGE @l:c` | operação verificada: códigos possíveis, linha e coluna do operador; sem `ou`, ela não tem como falhar |
+| `a == b`, `abá v`, `- v` | comparação, negação lógica e negativo |
+| `converte v: T` | conversão explícita a partir do tipo `T`; o destino é o tipo de quem recebe |
+| `þarma_min v, k` | operação sobre bits, com a palavra do fonte; a largura é a do tipo de quem recebe |
 | `índice v de n ou V-INDEX @l:c` | confere `0 <= v < n` antes do acesso |
+| `v[i]` | lê um elemento; `i` já foi conferido |
+| `[a, b]` | lista vetorial, com os elementos já avaliados |
 | `contagem v ou R-COUNT @l:c` | número de voltas do `vola_canat` |
 | `copia v` | fotografa um valor que uma avaliação posterior pode mudar |
 | `presença de v`, `conteúdo de v` | as duas metades de um `mapa_min` |
+| `chama f(a, b)` | chamada com os argumentos já avaliados; sem `x: T =` na frente, o resultado é descartado |
+| `lê digital r`, `lê analógica r`, `lê serial`, `lê relógio` | leituras de hardware (`mapa_duimë`, `mapa_duinë`, `mapa`, `lúmë_min`) |
+| `digital r := v`, `pwm r := v` | escritas de hardware (`car_duimë`, `car_duinë`) |
+| `imprime v: T`, `imprime linha v: T`, `escreve byte v` | `pet`, `pet_lanca` e `pet_min`, com o tipo que decide o formato |
+| `espera v`, `serial inicia n` | `lúmë_dammë` e `minya_lambë` |
+| `retorna`, `retorna v` | `auta` |
 | `se c` / `senão` | decisão |
 | `escopo` | bloco que limita a vida da variável do `vola_delia` |
-| `laço Ln` / `corpo Ln` / `continua Ln` / `fim Ln` | as três partes de um laço |
+| `laço Ln` / `corpo Ln` / `continua Ln` / `fim Ln` | as três partes de um laço: teste, corpo e atualização |
 | `sai de Ln se não c` | o teste do laço |
-| `sai de Ln`, `continua em Ln` | `lanca` e `vola_minya` |
+| `sai de Ln`, `continua em Ln` | `lanca` e `vola_minya`, com o número do laço de destino |
+
+## Exemplos de saída
+
+Os trechos abaixo saem de `java -jar target/telerin.jar --ri` sobre os arquivos de `testes/ri/`.
+
+**Expressão** (`05_ordem_de_avaliacao.tel`): em `g + muda()`, `g` é fotografado antes da chamada; em
+`muda() + g`, não há o que fotografar; em `v[g] = muda()`, o índice é conferido antes da chamada.
+
+```
+%1: canat = copia g
+%2: canat = chama muda()
+%3: canat = %1 + %2 ou I-RANGE @12:21
+antes: canat = %3
+%4: canat = chama muda()
+%5: canat = %4 + g ou I-RANGE @13:27
+depois: canat = %5
+%6: canat = índice g de 3 ou V-INDEX @14:5
+%7: canat = chama muda()
+v[%6] := %7
+```
+
+**Decisão** (`02_decisao.tel`): `divisor != 0 ye 10 / divisor > 3`. A divisão só existe dentro do
+`se`, então não é feita quando `divisor` vale zero.
+
+```
+%1: né_lambë = divisor != 0
+%2: né_lambë = %1
+se %2
+  %3: canat = 10 / divisor ou I-ZERO/I-RANGE @8:32
+  %4: né_lambë = %3 > 3
+  %2 := %4
+se %2
+  digital led := duimë
+senão
+  digital led := dammë
+```
+
+**Laço** (`06_lanca_e_vola_minya.tel`): `vola_delia` com `vola_minya`, um laço interno com `lanca` e
+um `lanca` dentro de `car_heco`. Cada salto diz para qual laço vai.
+
+```
+escopo
+  i: canat = 0
+  laço L1
+    %1: né_lambë = i < 9
+    sai de L1 se não %1
+  corpo L1
+    %2: né_lambë = i == 2
+    se %2
+      continua em L1
+    laço L2
+      sai de L2 se não né
+    corpo L2
+      sai de L2
+    continua L2
+    fim L2
+    %3: né_lambë = i == 5
+    se %3
+      sai de L1
+  continua L1
+    %4: canat = i + 1 ou I-RANGE @6:43
+    i := %4
+  fim L1
+```
+
+**Chamada** (`04_chamada.tel`): `somar(1, somar(2, 3))` e um procedimento como comando, com uma lista
+como argumento.
+
+```
+%1: canat = chama somar(2, 3)
+%2: canat = chama somar(1, %1)
+total: canat = %2
+%3: [canat; 2] = [total, 4]
+chama acender(led, %3)
+```
+
+## Verificação (§23.5)
+
+| O que a §23.5 pede | Onde se vê |
+|---|---|
+| a ordem de avaliação é preservada | `05_ordem_de_avaliacao` e `TradutorExpressoesTest`: cada operação é uma linha, na ordem em que a norma manda avaliar |
+| destinos de `lanca` e `vola_minya` | `06_lanca_e_vola_minya`: os saltos levam o número do laço; `ImpressoraRiTest` imprime saltos para dois laços aninhados |
+| seleção sem passagem entre casos | `07_selecao`: cada caso fica no `senão` do anterior, então o fim de um caso não entra no seguinte |
+| posições das falhas | toda operação que pode falhar imprime `@linha:coluna` do operador ou do acesso |
 
 ## Tradução das construções
 
