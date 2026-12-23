@@ -1,0 +1,10 @@
+// Contagem negativa.
+hauda cava { leper_car led = leper(13) : duimë; duinë_car motor = leper(9) : 200; }
+canat n = -1;
+minya cava { minya_lambë 9600; }
+vola cava {
+    ela car_duimë duimë han led;
+    vola_canat n cava { ela car_duinë 1 han motor; }
+    ela car_duimë duimë han led;
+    ela car_duinë 255 han motor;
+}

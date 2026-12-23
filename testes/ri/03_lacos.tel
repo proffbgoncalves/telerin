@@ -1,0 +1,20 @@
+// As quatro formas de laço. O bloco 'continua' é o que roda antes de cada nova volta.
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    canat i = 0;
+    vola_né i < 3 cava {
+        i = i + 1;
+    }
+    vola_delia (canat j = 0; j < 3; j = j + 1) cava {
+        ela pet_lanca j;
+    }
+    vola_car cava {
+        i = i - 1;
+    } vola_né i > 0;
+    vola_canat 2 cava {
+        ela pet_lanca "volta";
+    }
+}

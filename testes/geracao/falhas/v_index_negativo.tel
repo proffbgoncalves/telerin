@@ -1,0 +1,10 @@
+// Leitura com índice negativo.
+hauda cava { leper_car led = leper(13) : duimë; duinë_car motor = leper(9) : 200; }
+[canat_min; 3] v = [1, 2, 3]; canat<8> i = -1;
+minya cava { minya_lambë 9600; }
+vola cava {
+    ela car_duimë duimë han led;
+    canat_min a = v[i];
+    ela car_duimë duimë han led;
+    ela car_duinë 255 han motor;
+}

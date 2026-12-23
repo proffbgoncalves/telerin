@@ -1,0 +1,10 @@
+// Resto por zero.
+hauda cava { leper_car led = leper(13) : duimë; duinë_car motor = leper(9) : 200; }
+canat zero = 0;
+minya cava { minya_lambë 9600; }
+vola cava {
+    ela car_duimë duimë han led;
+    canat a = 10 % zero;
+    ela car_duimë duimë han led;
+    ela car_duinë 255 han motor;
+}

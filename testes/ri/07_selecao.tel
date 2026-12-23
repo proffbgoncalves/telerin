@@ -1,0 +1,18 @@
+// O seletor é calculado uma vez, e cada caso é testado no 'senão' do anterior: um caso nunca
+// passa para o seguinte, nem quando o corpo está vazio.
+hauda cava {}
+canat modo = 1;
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    car_heco modo + 1 cava {
+        car_min 1 cava {}
+        car_min 2 cava {
+            ela pet_lanca "dois";
+        }
+        heco cava {
+            ela pet_lanca "outro";
+        }
+    }
+}

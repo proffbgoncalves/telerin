@@ -1,0 +1,11 @@
+serial inicia 9600
+serial "d0d2d3\n"
+serial "13\n"
+serial "135\n"
+serial "13 33 \n"
+serial "fora fora \n"
+volta 1
+serial "cedo\n"
+volta 2
+serial "tarde\n"
+fim

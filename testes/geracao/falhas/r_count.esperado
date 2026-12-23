@@ -1,0 +1,12 @@
+escreve 13 HIGH
+modo 13 OUTPUT
+escreve 9 LOW
+modo 9 OUTPUT
+pwm 9 200
+serial inicia 9600
+volta 1
+escreve 13 HIGH
+escreve 13 LOW
+pwm 9 0
+serial "ERR R-COUNT 7 16\n"
+parado

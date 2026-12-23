@@ -1,0 +1,9 @@
+// A falha numa função chamada dentro de um laço para o programa inteiro.
+hauda cava { }
+car canat inverso(canat n) cava { auta 12 / n; }
+minya cava {
+    minya_lambë 9600;
+    vola_delia (canat i = 2; i >= -1; i = i - 1) cava { ela pet_lanca inverso(i); }
+    ela pet_lanca "errado";
+}
+vola cava { ela pet_lanca "errado"; }

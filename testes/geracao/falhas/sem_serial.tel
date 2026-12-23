@@ -1,0 +1,10 @@
+// Sem serial não há onde escrever o ERR: só desliga as saídas e para.
+hauda cava { leper_car led = leper(13) : duimë; duinë_car motor = leper(9) : 200; }
+canat zero = 0;
+minya cava { }
+vola cava {
+    ela car_duimë duimë han led;
+    canat a = 1 / zero;
+    ela car_duimë duimë han led;
+    ela car_duinë 255 han motor;
+}

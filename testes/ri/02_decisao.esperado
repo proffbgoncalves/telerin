@@ -1,0 +1,14 @@
+recurso led: leper_car = leper(13) : dammë
+global divisor: canat = 0
+minya
+vola
+  %1: né_lambë = divisor != 0
+  %2: né_lambë = %1
+  se %2
+    %3: canat = 10 / divisor ou I-ZERO/I-RANGE @8:32
+    %4: né_lambë = %3 > 3
+    %2 := %4
+  se %2
+    digital led := duimë
+  senão
+    digital led := dammë

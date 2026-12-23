@@ -1,0 +1,5 @@
+serial inicia 9600
+serial "6\n"
+serial "12\n"
+serial "ERR I-ZERO 3 43\n"
+parado

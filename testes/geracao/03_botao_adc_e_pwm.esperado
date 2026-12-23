@@ -1,0 +1,26 @@
+modo 2 INPUT_PULLUP
+modo 54 INPUT
+escreve 3 LOW
+modo 3 OUTPUT
+pwm 3 0
+serial inicia 9600
+volta 1
+adc 54 1023
+le 2 LOW
+pwm 3 255
+recebe nada
+espera 10
+volta 2
+adc 54 1023
+le 2 HIGH
+pwm 3 0
+recebe 65
+serial "A"
+espera 10
+volta 3
+adc 54 514
+le 2 LOW
+pwm 3 128
+recebe nada
+espera 10
+fim

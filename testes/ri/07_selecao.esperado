@@ -1,0 +1,13 @@
+global modo: canat = 1
+minya
+  serial inicia 9600
+vola
+  %1: canat = modo + 1 ou I-RANGE @9:19
+  %2: né_lambë = %1 == 1
+  se %2
+  senão
+    %3: né_lambë = %1 == 2
+    se %3
+      imprime linha "dois": lambë
+    senão
+      imprime linha "outro": lambë

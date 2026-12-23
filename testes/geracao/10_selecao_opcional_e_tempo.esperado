@@ -1,0 +1,20 @@
+modo 4 INPUT
+serial inicia 9600
+volta 1
+recebe 0
+serial "0\n"
+serial "0\n"
+recebe nada
+serial "vazio\n"
+le 4 HIGH
+serial "ligada sim\n"
+volta 2
+recebe 200
+serial "200\n"
+serial "200\n"
+recebe 7
+serial "7\n"
+le 4 LOW
+serial "desligada sim\n"
+serial "passou\n"
+fim

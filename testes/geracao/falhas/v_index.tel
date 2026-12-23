@@ -1,0 +1,10 @@
+// Escrita um passo depois do fim do vetor.
+hauda cava { leper_car led = leper(13) : duimë; duinë_car motor = leper(9) : 200; }
+[canat_min; 3] v = [1, 2, 3]; canat i = 3;
+minya cava { minya_lambë 9600; }
+vola cava {
+    ela car_duimë duimë han led;
+    v[i] = 9;
+    ela car_duimë duimë han led;
+    ela car_duinë 255 han motor;
+}

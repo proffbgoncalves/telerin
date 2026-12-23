@@ -1,0 +1,15 @@
+// Cada operando é avaliado uma vez, da esquerda para a direita. Em g + muda(), g é copiado antes
+// da chamada que o altera; em v[i] = valor, o índice é conferido antes de calcular o valor.
+hauda cava {}
+canat g = 1;
+[canat; 3] v = [10, 20, 30];
+car canat muda() cava {
+    g = g + 1;
+    auta g;
+}
+minya cava {}
+vola cava {
+    canat antes = g + muda();
+    canat depois = muda() + g;
+    v[g] = muda();
+}

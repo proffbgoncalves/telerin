@@ -1,0 +1,12 @@
+// Nomes que C++ ou o Arduino já usam, ou que não são ASCII, continuam sendo variáveis comuns (22.2).
+hauda cava { leper_car LED_BUILTIN = leper(13) : dammë; }
+canat delay = 1; canat ação = 2; canat acao = 3; canat HIGH = 4; canat setup = 5; canat B1 = 6;
+canat int = 7; canat tel_falha = 8; canat _x = 9; canat a__b = 10; canat þ = 11; canat th = 12;
+car canat Serial(canat while) cava { auta while + delay; }
+minya cava {
+    minya_lambë 9600;
+    ela pet_lanca Serial(ação) * 100 + acao;
+    ela pet_lanca HIGH + setup + B1 + int + tel_falha + _x + a__b + þ + th;
+    ela car_duimë duimë han LED_BUILTIN;
+}
+vola cava { ela lúmë_dammë lúmë(1, 1000); }

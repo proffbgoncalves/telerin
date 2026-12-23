@@ -1,0 +1,34 @@
+// Valores de referência de 22.8 e limites das faixas, calculados em execução.
+hauda cava { }
+canat_min<32> grande = 65535;
+canat menor = -2147483648;
+canat sete = 7;
+duinë quase = 255.9;
+canat_min<8> quinze = 15;
+canat_min<8> alto = 128;
+canat_min<8> passo = 7;
+canat<8> pequeno = -100;
+minya cava {
+    minya_lambë 9600;
+    ela pet_lanca grande * 65537;
+    ela pet_lanca menor + 2147483647;
+    ela pet_lanca -sete / 2;
+    ela pet_lanca -sete % 2;
+    ela pet_lanca sete % -2;
+    ela pet_lanca canat_min(quase);
+    ela pet_lanca canat(-quase);
+    ela pet_lanca abá_min<8>(quinze);
+    ela pet_lanca forma_min<8>(alto, passo);
+    ela pet_lanca þarma_min<8>(1, passo);
+    ela pet_lanca ye_min<8>(alto, 255);
+    ela pet_lanca heco_min<8>(alto, quinze);
+    ela pet_lanca heco_aba<8>(quinze, 5);
+    ela pet_lanca abá_min<32>(canat_min<32>(quinze));
+    ela pet_lanca pequeno - 28;
+    ela pet_lanca lúmë(1, 2) + lúmë(1, 4);
+}
+vola cava {
+    lúmë<lúmë_min> inicio = lúmë_min;
+    lúmë<lúmë_min> final = lúmë_min;
+    ela pet_lanca final - inicio;
+}

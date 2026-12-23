@@ -1,0 +1,9 @@
+escreve 13 LOW
+modo 13 OUTPUT
+serial inicia 9600
+serial "303\n"
+serial "72\n"
+escreve 13 HIGH
+volta 1
+espera 1
+fim

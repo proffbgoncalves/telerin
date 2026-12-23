@@ -1,0 +1,11 @@
+serial inicia 9600
+serial "10 1,11,11\n"
+serial "100 1 12443\n"
+serial "2 3 i 4 114,121\n"
+serial "sem ler\n"
+recebe 65
+serial "A leu\n"
+recebe nada
+serial "nada\n"
+volta 1
+fim

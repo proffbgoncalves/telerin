@@ -1,0 +1,10 @@
+minya
+  serial inicia 9600
+vola
+  %1: mapa_min = lê serial
+  %2: né_lambë = presença de %1
+  se %2
+    recebido: canat_min = conteúdo de %1
+    escreve byte recebido
+  senão
+    imprime linha "vazio": lambë

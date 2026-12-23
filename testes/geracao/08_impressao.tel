@@ -1,0 +1,17 @@
+// Como cada tipo sai pela serial (6.1.3, 22.5).
+hauda cava { }
+glanna lambë ola = "Olá,\t\"þ\" \\ ??=";
+minya cava {
+    minya_lambë 115200;
+    canat_min<8> letra = 65; canat<8> negativo = -128; canat_min<32> maximo = 4294967295;
+    canat minimo = -2147483648;
+    ela pet_lanca letra; ela pet_lanca negativo; ela pet_lanca maximo; ela pet_lanca minimo;
+    ela pet_min letra; ela pet_min 10;
+    ela pet_lanca ola;
+    ela pet_lanca "um\ndois";
+    ela pet_lanca lúmë(3, 2);
+    ela pet_lanca 1.0 / 3.0; ela pet_lanca -2.5; ela pet_lanca 100.0;
+    ela pet_lanca letra == 65; ela pet_lanca dammë;
+    ela pet "a"; ela pet 1; ela pet_lanca 0.5;
+}
+vola cava { }
