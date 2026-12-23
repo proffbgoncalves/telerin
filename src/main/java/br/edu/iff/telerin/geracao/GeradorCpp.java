@@ -39,12 +39,19 @@ public final class GeradorCpp {
         this.desligarSaidas();
         for (ProgramaRi.Funcao funcao : this.programa.funcoes()) {
             this.saida.linha("");
-            this.rotina(this.assinatura(funcao), List.of(), funcao.corpo());
+            this.saida.abrir(this.assinatura(funcao));
+            GeradorCorpo.gerar(funcao.parametros(), funcao.corpo(), this.nomes, this.saida);
+            this.saida.fechar();
         }
         this.saida.linha("");
-        this.rotina("void setup()", this.programa.recursos(), this.programa.minya());
+        this.saida.abrir("void setup()");
+        this.programa.recursos().forEach(this::configurar);
+        GeradorCorpo.gerar(List.of(), this.programa.minya(), this.nomes, this.saida);
+        this.saida.fechar();
         this.saida.linha("");
-        this.rotina("void loop()", List.of(), this.programa.vola());
+        this.saida.abrir("void loop()");
+        GeradorCorpo.gerar(List.of(), this.programa.vola(), this.nomes, this.saida);
+        this.saida.fechar();
         return this.saida.texto();
     }
 
@@ -92,15 +99,6 @@ public final class GeradorCpp {
                     // entrada não tem o que desligar
                 }
             }
-        }
-        this.saida.fechar();
-    }
-
-    private void rotina(String cabecalho, List<ProgramaRi.Recurso> configurar, List<Instrucao> corpo) {
-        this.saida.abrir(cabecalho);
-        configurar.forEach(this::configurar);
-        if (!corpo.isEmpty()) {
-            throw new UnsupportedOperationException("Instruções ainda não são geradas");
         }
         this.saida.fechar();
     }
