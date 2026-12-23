@@ -7,6 +7,7 @@ import br.edu.iff.telerin.semantica.fluxo.VerificadorFluxo;
 import br.edu.iff.telerin.semantica.nomes.ResolvedorCorpos;
 import br.edu.iff.telerin.semantica.nomes.ResultadoNomes;
 import br.edu.iff.telerin.semantica.recursos.VerificadorRecursos;
+import br.edu.iff.telerin.semantica.tipos.VerificadorComandos;
 import br.edu.iff.telerin.semantica.tipos.VerificadorTipos;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,8 @@ public final class AnalisadorSemantico {
         List<Diagnostico> problemas = new ArrayList<>(VerificadorFluxo.verificar(programa, nomes));
         VerificadorTipos.Sessao sessao = VerificadorTipos.sessao(nomes);
         sessao.verificarGlobais(programa);
+        // antes dos recursos: é aqui que as constantes locais ganham valor
+        VerificadorComandos.verificar(programa, nomes, sessao);
         problemas.addAll(new VerificadorRecursos().verificar(programa, nomes, sessao).problemas());
         problemas.addAll(sessao.resultado().problemas());
         return new ResultadoSemantico(nomes, problemas);

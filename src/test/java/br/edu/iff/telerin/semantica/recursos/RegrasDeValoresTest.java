@@ -271,8 +271,8 @@ class RegrasDeValoresTest {
 
     @Test
     void petRejeitaProcedimentoPorqueNaoTemResultado() {
-        // enquanto a passada de comandos não rejeita o procedimento dentro da expressão, quem avisa é esta regra
-        rejeita("Tipo não imprimível: aba_car", cenario -> pet(
+        // quem avisa é a tipagem de chamadas; esta regra não repete a mensagem
+        rejeita("Procedimento mostrar não produz valor", cenario -> pet(
                 new Chamada(VALOR, cenario.usoDeProcedimento(VALOR, "mostrar"), List.of())).apply(cenario));
     }
 

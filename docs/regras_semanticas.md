@@ -109,17 +109,51 @@ duração, índice) apontam o início do próprio nó.
 | Constante com erro no inicializador não repete a mensagem nas referências | 22.2 | tipos | — | `VerificarProgramaTest` |
 | Nome de função ou procedimento não é valor; chamada de nome não chamável | 22.2 | tipos | `Identificador não representa valor: f` / `Categoria inadequada para chamada: x` | `ExpressoesTest`, `ContextoInteiroTest` |
 
-Ficam para outras issues:
+O valor dos comandos `Impressao`, `EscritaRecurso`, `Espera` e `InicioSerial` e o valor inicial de recurso
+são tipados pela passada de recursos.
 
-- #20 (comandos): aridade, tipo dos argumentos e procedimento em expressão. A #20 informa
-  `Procedimento f não produz valor` e a aridade dentro de `TipagemDeChamadas.chamada` e devolve `ERRO`
-  ali mesmo; do contrário o arquivo e34 receberia duas mensagens no mesmo ponto.
-- #19 (recursos e E/S): os valores dos comandos `Impressao`, `EscritaRecurso`, `Espera` e
-  `InicioSerial`, o valor inicial de recurso e o recurso lido por `Leitura`. A #19 tipa esses valores;
-  a #20 não deve tipá-los de novo.
-
-Para a #20 e a #19 saberem se uma expressão é constante, `ResultadoTipos` e `Sessao` implementam
+Para as outras passadas saberem se uma expressão é constante, `ResultadoTipos` e `Sessao` implementam
 `ValoresConstantes` (`valorConstante`, `constanteInteira`, `constante`).
+
+## Passada de tipos II: declarações, comandos, chamadas e retornos
+
+`VerificadorComandos.verificar(programa, nomes, sessao)`, com a mesma sessão da passada de tipos I. Roda
+depois de `verificarGlobais` e antes da passada de recursos, porque é aqui que as constantes locais ganham
+valor. As chamadas são conferidas em `TipagemDeChamadas`, dentro ou fora de expressão.
+
+| Regra | Seção | Passada | Mensagem | Teste |
+|---|---|---|---|---|
+| Inicializador local tem exatamente o tipo declarado (e04, e07, e15) | 22.3 | comandos | `Tipos incompatíveis: esperado canat_min recebido né_lambë` | `VerificadorComandosTest` |
+| Constante local exige inicializador constante | 22.2 | comandos | `Inicializador não constante: x` | `VerificadorComandosTest` |
+| Vetor: lista com o comprimento exato ou vetor do mesmo tipo (e10, e19) | 22.6 | comandos | `Lista vetorial espera 3 elemento(s), recebeu 2` | `VerificadorComandosTest` |
+| Constante, elemento de constante, recurso e função não recebem atribuição (e03) | 22.2 | comandos | `Não é gravável: x` | `VerificadorComandosTest` |
+| Valor atribuído tem o tipo do alvo | 22.3 | comandos | `Tipos incompatíveis: ...` | `VerificadorComandosTest` |
+| Condição de `né_cava`, `vola_né`, `vola_delia` e `vola_car` é `né_lambë` (e05) | 22.3 | comandos | `Condição deve ser né_lambë: canat` | `VerificadorComandosTest` |
+| Condição com `han` é `mapa_min` | 22.4 | comandos | `Condição com han deve ser mapa_min: canat` | `VerificadorComandosTest` |
+| Contagem de `vola_canat` é inteira; a negativa constante é rejeitada aqui, a dinâmica falha com R-COUNT | 22.6, 22.7 | comandos | `Contagem de vola_canat deve ser inteira: duinë`, `Contagem de vola_canat negativa: -1` | `VerificadorComandosTest` |
+| Seletor de `car_heco` inteiro, lógico ou nível | 22.6 | comandos | `Seletor de car_heco deve ser inteiro, né_lambë ou duimë_dammë: duinë` | `VerificadorComandosTest` |
+| Caso constante e do tipo do seletor | 22.6 | comandos | `Valor de car_min deve ser constante` | `VerificadorComandosTest` |
+| Casos distintos depois da avaliação constante (e31) | 22.6 | comandos | `Caso duplicado: 1` | `VerificadorComandosTest` |
+| Quantidade de argumentos (e11) | 18.2.6 | comandos | `Chamada de somar espera 2 argumento(s), recebeu 1` | `VerificadorComandosTest` |
+| Argumento de dado tem o tipo do parâmetro | 18.2.6, 22.3 | comandos | `Tipos incompatíveis: ...` | `VerificadorComandosTest` |
+| Procedimento não é valor (e34) | 18.2.6 | comandos | `Procedimento mostrar não produz valor` | `VerificadorComandosTest` |
+| Função devolve o tipo da assinatura (e12) | 22.6 | comandos | `Tipos incompatíveis: ...`, `Função f deve devolver canat` | `VerificadorComandosTest` |
+| Procedimento, `minya` e `vola` só usam `auta;` | 22.6 | comandos | `Procedimento p não devolve valor: use auta;`, `Bloco vola não devolve valor: use auta;` | `VerificadorComandosTest` |
+
+## Compilação e execução
+
+Rejeitado na compilação: tudo o que está nas tabelas deste documento, em todos os corpos, inclusive os de
+funções nunca chamadas. Quando o valor só é conhecido na execução, o programa é aceito e a verificação fica
+para o código gerado (seção 22.7):
+
+| Falha | Quando depende da execução |
+|---|---|
+| I-RANGE, I-ZERO | operação ou conversão inteira com operando não constante |
+| F-RANGE, F-ZERO | operação em `duinë` com operando não constante |
+| B-SHIFT | contagem de deslocamento não constante |
+| T-RANGE | soma ou subtração de durações não constantes |
+| R-COUNT | contagem de `vola_canat` não constante |
+| V-INDEX | índice não constante (`ResultadoTipos.limitesDinamicos()`) |
 
 ## Passada de fluxo: laços, retornos e recursão
 

@@ -57,7 +57,7 @@ import java.util.Set;
  *       (os testes) ou percorrer corpos e comandos.</li>
  * </ul>
  *
- * <h2>Extensão (issue #20: corpos, comandos, chamadas e retornos)</h2>
+ * <h2>Corpos, comandos e retornos ({@link VerificadorComandos})</h2>
  * Um percurso de comandos cria UMA sessão para o programa, tipa cada expressão por ela e
  * devolve {@code sessao.resultado()}; os tipos e as mensagens ficam no mesmo lugar:
  * <pre>
@@ -94,10 +94,8 @@ import java.util.Set;
  *   <li><b>Constantes locais:</b> {@code verificarConstante} vem antes de qualquer expressão que
  *       as use; é ele que guarda o valor para as referências seguintes. Constantes globais
  *       seguem a ordem do arquivo em {@code verificarGlobais}.</li>
- *   <li><b>Chamada em expressão:</b> {@code TipagemDeChamadas.chamada} é a versão mínima (tipo de
- *       retorno e contexto dos argumentos). A #20 deve reportar ali mesmo a aridade e
- *       "Procedimento f não produz valor" e devolver {@code ERRO} de dentro de {@code chamada},
- *       senão um procedimento em expressão (e34) sai com duas mensagens.</li>
+ *   <li><b>Chamadas:</b> {@code tipoDe} trata a chamada dentro de expressão, que precisa produzir
+ *       valor; a chamada depois de {@code ela} usa {@link Sessao#chamadaComoComando(Chamada)}.</li>
  *   <li><b>Valores tipados pela #19:</b> o valor de {@code Impressao}, {@code EscritaRecurso},
  *       {@code Espera} e {@code InicioSerial}, o valor inicial dos {@code Recurso} e
  *       {@code Leitura.recurso} são tipados pela issue #19; a #20 não deve tipá-los (nem
@@ -188,8 +186,16 @@ public final class VerificadorTipos {
                         AvaliadorConstante.duracao(duracao.numerador().valor(), duracao.denominador().valor()));
                 case Leitura leitura -> this.leitura(leitura);
                 case ListaVetor lista -> this.vetores.lista(lista, contexto);
-                case Chamada chamada -> this.chamadas.chamada(chamada);
+                case Chamada chamada -> this.chamadas.emExpressao(chamada);
             };
+        }
+
+        /** A chamada depois de 'ela': pode ser de procedimento, e o resultado de função é descartado. */
+        public TipoSemantico chamadaComoComando(Chamada chamada) {
+            requireNonNull(chamada, "chamada");
+            TipoSemantico tipo = this.chamadas.comoComando(chamada);
+            this.tipos.put(chamada, tipo);
+            return tipo;
         }
 
         /**
