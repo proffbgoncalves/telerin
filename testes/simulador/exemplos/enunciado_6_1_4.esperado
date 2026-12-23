@@ -1,0 +1,4 @@
+serial inicia 9600
+serial "22.00\n"
+volta 1
+fim

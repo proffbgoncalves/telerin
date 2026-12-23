@@ -24,6 +24,21 @@ Memória informada por `arduino-cli compile -b arduino:avr:mega`, de 253952 byte
 | `minya` | `setup()`, depois da configuração dos pinos |
 | `vola` | `loop()` |
 
+`setup()` roda uma vez e `loop()` é chamada de novo pelo core enquanto a placa estiver ligada, como `minya` e `vola`. Um `minya` ou `vola` vazio gera a função vazia, que o core exige.
+
+## Funções
+
+| Telerin | C++ |
+|---|---|
+| `car T nome(...)` | função `T nome(...)`, com o tipo C++ da tabela abaixo |
+| `car aba_car nome(...)` | função `void` |
+| `auta expr` | `return`, depois de calcular `expr` nos temporários |
+| parâmetro | por valor: um vetor chega copiado, porque `tel_vetor` é uma `struct` |
+| parâmetro recurso (`leper_car`, `duinë_car`...) | `uint8_t` com o número do pino; não cria outro recurso |
+| `ela chamada(...)` | a chamada como comando, com os argumentos calculados da esquerda para a direita |
+
+Uma falha dentro da função para o programa inteiro, como em qualquer outro ponto (`falhas/dentro_de_funcao`).
+
 ## Tipos
 
 | Telerin | C++ |
@@ -78,12 +93,28 @@ A operação confere a faixa **antes** de produzir o resultado. Na primeira falh
 2. se `minya_lambë` já foi executado, envia `ERR código linha coluna` e LF, com a posição no `.tel`;
 3. para em um laço infinito.
 
-Os oito códigos têm testes em `testes/geracao/falhas/`.
+Cada código tem um programa em `testes/geracao/falhas/`; o esperado de cada um termina com as saídas desligadas, uma única linha `ERR` (se houver serial) e `parado`, sem nenhum evento depois.
+
+| Código | Programa | Outras variações |
+|---|---|---|
+| `I-RANGE` | `i_range` (soma) | `i_range_conversao`, `i_range_de_duine`, `i_range_deslocamento`, `i_range_menor_por_menos_um`, `i_range_produto_16_bits`, `i_range_subtracao_sem_sinal` |
+| `I-ZERO` | `i_zero` (resto) | `dentro_de_funcao` (divisão numa função chamada num laço) |
+| `F-RANGE` | `f_range` | |
+| `F-ZERO` | `f_zero` | |
+| `B-SHIFT` | `b_shift` | |
+| `T-RANGE` | `t_range` | |
+| `R-COUNT` | `r_count` | |
+| `V-INDEX` | `v_index` (escrita) | `v_index_negativo` (leitura) |
+| sem `ERR` | `sem_serial` (programa sem `minya_lambë`) | |
+
+Num programa válido com `minya_lambë`, nenhuma falha acontece antes de a serial ser iniciada: `minya_lambë` é o primeiro item de `minya` (§10.2), o valor inicial de uma global é constante e o `lúmë<lúmë_min>` adiado só é atribuído depois de `minya_lambë` (§22.2). Por isso não há teste de falha com serial declarada e ainda parada; a conferência de `tel_serial_ativa` em `tel_falha` é só uma proteção a mais.
 
 ## Como foi conferido
 
-`sh testes/geracao/rodar.sh` gera cada programa, compila com `g++` e compara pinos, serial e esperas com o resultado escrito à mão. Pinos, ADC, PWM, serial e relógio são simulados (`testes/simulador/README.md`).
+`sh testes/geracao/rodar.sh` gera cada programa, compila com `g++` e compara pinos, serial e esperas com o resultado escrito à mão. Pinos, ADC, PWM, serial e relógio são simulados (`testes/simulador/README.md`). No Linux ou no WSL, a compilação usa o verificador de comportamento indefinido; no Windows, o `g++` do MinGW não o tem, e o script avisa.
 
-Os 52 programas do script também foram compilados para `arduino:avr:mega`, sem aviso no código gerado, e os de `testes/geracao/` rodaram no emulador simavr, de onde só se conferiu a saída serial. Ela foi igual à esperada em 24 dos 27; em `04`, `05` e `10` diferem as linhas que dependem do relógio ou das entradas roteirizadas, que o simavr não recebe.
+Os paralelos C++ do próprio enunciado (§6.1.4 e §25.2) e o C++ descrito em §19.2, escritos à mão em `testes/simulador/exemplos/enunciado_*.ino`, produzem no simulador os mesmos eventos dos três pares gerados: o `.esperado` dos pares não depende só do que o compilador faz.
+
+Na primeira versão do script, os 52 programas que ele tinha também foram compilados para `arduino:avr:mega`, sem aviso no código gerado, e os de `testes/geracao/` rodaram no emulador simavr, de onde só se conferiu a saída serial. Ela foi igual à esperada em 24 dos 27; em `04`, `05` e `10` diferem as linhas que dependem do relógio ou das entradas roteirizadas, que o simavr não recebe.
 
 Limitações: nada foi executado em uma placa real, e tempo real, ruído elétrico e a forma de onda do PWM não foram verificados.

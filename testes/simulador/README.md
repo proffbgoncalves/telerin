@@ -15,6 +15,9 @@ Requer `g++` e `timeout`. O `.ino` é compilado com `-std=gnu++11 -Wall -Werror`
 |---|---|---|
 | `botao` | — | `digitalRead` com pull-up, `digitalWrite`, serial |
 | `relogio` | — | ADC, PWM, `Serial.read` com e sem byte, byte fora do ASCII, `millis` com espera ativa perto de dar a volta em 2³², `print` de real e inteiro, três voltas |
+| `enunciado_6_1_4` | paralelo C++ da seção 6.1.4 | o mesmo resultado do par `testes/geracao/01` |
+| `enunciado_25_2` | paralelo C++ da seção 25.2 | o mesmo resultado do par `testes/geracao/02` |
+| `enunciado_19_2` | texto da seção 19.2 (o enunciado não traz a listagem) | o mesmo resultado do par `testes/geracao/03` |
 
 ## Windows e WSL
 

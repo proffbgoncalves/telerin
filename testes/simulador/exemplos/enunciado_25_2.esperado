@@ -1,0 +1,20 @@
+escreve 13 LOW
+modo 13 OUTPUT
+serial inicia 9600
+volta 1
+serial "1\n"
+serial "3\n"
+escreve 13 HIGH
+serial "0\n"
+serial "Ola\n"
+serial "Ola\n"
+espera 1000
+volta 2
+serial "1\n"
+serial "3\n"
+escreve 13 HIGH
+serial "0\n"
+serial "Ola\n"
+serial "Ola\n"
+espera 1000
+fim
