@@ -1,0 +1,24 @@
+minya
+vola
+  escopo
+    i: canat = 0
+    laço L1
+      %1: né_lambë = i < 9
+      sai de L1 se não %1
+    corpo L1
+      %2: né_lambë = i == 2
+      se %2
+        continua em L1
+      laço L2
+        sai de L2 se não né
+      corpo L2
+        sai de L2
+      continua L2
+      fim L2
+      %3: né_lambë = i == 5
+      se %3
+        sai de L1
+    continua L1
+      %4: canat = i + 1 ou I-RANGE @6:43
+      i := %4
+    fim L1

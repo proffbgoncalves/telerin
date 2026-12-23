@@ -1,0 +1,18 @@
+global g: canat = 1
+global v: [canat; 3] = [10, 20, 30]
+função muda(): canat
+  %1: canat = g + 1 ou I-RANGE @7:11
+  g := %1
+  retorna g
+minya
+vola
+  %1: canat = copia g
+  %2: canat = chama muda()
+  %3: canat = %1 + %2 ou I-RANGE @12:21
+  antes: canat = %3
+  %4: canat = chama muda()
+  %5: canat = %4 + g ou I-RANGE @13:27
+  depois: canat = %5
+  %6: canat = índice g de 3 ou V-INDEX @14:5
+  %7: canat = chama muda()
+  v[%6] := %7

@@ -4,11 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class MainTest {
@@ -27,7 +32,7 @@ class MainTest {
     private static final String OPCIONAL_GLOBAL = "testes/semantico/invalidos/e21_opcional_global.tel";
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "--simbolos"})
+    @ValueSource(strings = {"", "--simbolos", "--ri"})
     void erroSemanticoSaiComCodigo1ESemSaida(String modo) {
         Execucao execucao = modo.isEmpty() ? executar(OPCIONAL_GLOBAL) : executar(modo, OPCIONAL_GLOBAL);
 
@@ -74,6 +79,25 @@ class MainTest {
         assertEquals("global somar FUNCAO (canat, canat) -> canat 9:1", linhas.get(2));
         assertEquals("somar a PARAMETRO canat 9:17", linhas.get(3));
         assertTrue(linhas.contains("piscar saida PARAMETRO_RECURSO leper_car 17:20"), execucao.saida());
+    }
+
+    private static List<Path> exemplosRi() throws IOException {
+        return arquivos("testes/ri");
+    }
+
+    private static List<Path> arquivos(String pasta) throws IOException {
+        try (Stream<Path> arquivos = Files.list(Path.of(pasta))) {
+            return arquivos.filter(arquivo -> arquivo.toString().endsWith(".tel")).sorted().toList();
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("exemplosRi")
+    void representacaoBateComOEsperado(Path arquivo) throws IOException {
+        Execucao execucao = executar("--ri", arquivo.toString());
+        assertEquals(0, execucao.codigo(), execucao.erros());
+        assertEquals(Files.readString(Path.of(arquivo.toString().replace(".tel", ".esperado"))),
+                execucao.saida().replace(System.lineSeparator(), "\n"));
     }
 
     @Test

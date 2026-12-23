@@ -1,0 +1,41 @@
+minya
+  serial inicia 9600
+vola
+  i: canat = 0
+  laço L1
+    %1: né_lambë = i < 3
+    sai de L1 se não %1
+  corpo L1
+    %2: canat = i + 1 ou I-RANGE @9:15
+    i := %2
+  continua L1
+  fim L1
+  escopo
+    j: canat = 0
+    laço L2
+      %3: né_lambë = j < 3
+      sai de L2 se não %3
+    corpo L2
+      imprime linha j: canat
+    continua L2
+      %4: canat = j + 1 ou I-RANGE @11:43
+      j := %4
+    fim L2
+  laço L3
+  corpo L3
+    %5: canat = i - 1 ou I-RANGE @15:15
+    i := %5
+  continua L3
+    %6: né_lambë = i > 0
+    sai de L3 se não %6
+  fim L3
+  %7: canat_min<32> = contagem 2 ou R-COUNT @17:16
+  laço L4
+    %8: né_lambë = %7 != 0
+    sai de L4 se não %8
+  corpo L4
+    imprime linha "volta": lambë
+  continua L4
+    %9: canat_min<32> = %7 - 1
+    %7 := %9
+  fim L4

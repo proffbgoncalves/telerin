@@ -1,0 +1,13 @@
+constante FATOR: canat = 10
+global base: canat = 7
+minya
+vola
+  %1: canat = base + 20 ou I-RANGE @7:24
+  %2: canat = base % 3 ou I-ZERO/I-RANGE @7:43
+  %3: canat = %1 - %2 ou I-RANGE @7:36
+  total: canat = %3
+  %4: canat_min = converte total: canat ou I-RANGE @8:23
+  menor: canat_min = %4
+  %5: duinë = converte total: canat
+  %6: duinë = %5 / 2.0 ou F-ZERO/F-RANGE @9:33
+  metade: duinë = %6

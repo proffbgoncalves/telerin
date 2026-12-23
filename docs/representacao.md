@@ -10,6 +10,8 @@ Para ver a representação de um programa válido:
 java -jar target/telerin.jar --ri programa.tel
 ```
 
+Há oito exemplos comentados em `testes/ri/`, cada um com a saída esperada, conferida pelo `MainTest`.
+
 ## Por que não gerar direto da AST
 
 A norma (§22.1) exige que os operandos sejam avaliados uma vez, da esquerda para a direita. C++11 não
@@ -66,12 +68,12 @@ O controle de fluxo continua estruturado, sem rótulos soltos nem blocos básico
 |---|---|
 | `a ye b` | `t = a`; se `t`, avalia `b` e faz `t := b`. Se `a` é falso, `b` nem é avaliado. |
 | `a heco_ye b` | o mesmo, com `b` no ramo `senão` |
-| `né_cava (x han b)` | lê `x` uma vez, testa a presença e só então cria `b` com o conteúdo |
+| `né_cava x han b` | lê `x` uma vez, testa a presença e só então cria `b` com o conteúdo |
 | `car_heco` | o seletor é avaliado uma vez e comparado em `se` encadeados; não há queda entre casos |
-| `vola_né (c)` | teste antes do corpo |
+| `vola_né c` | teste antes do corpo |
 | `vola_delia (i; c; a)` | `escopo` com a inicialização, teste antes e atualização em `continua` |
-| `vola_car ... (c)` | teste em `continua` |
-| `vola_canat (n)` | a contagem é avaliada uma vez; um contador regressivo invisível controla as voltas |
+| `vola_car ... vola_né c` | teste em `continua` |
+| `vola_canat n` | a contagem é avaliada uma vez; um contador regressivo invisível controla as voltas |
 | `lanca`, `vola_minya` | saltam para `fim Ln` ou `continua Ln` do laço mais interno, mesmo dentro de `car_heco` |
 | `v[i] = x` | índice, verificação do índice, valor e só então a escrita |
 
@@ -83,6 +85,6 @@ O controle de fluxo continua estruturado, sem rótulos soltos nem blocos básico
 - **Cópias.** `copia` só aparece quando o operando é uma variável global e um operando seguinte chama
   uma função, porque só uma função pode mudar uma global no meio da expressão.
 - **Falhas.** Uma operação sem falha possível não recebe código: conversão para faixa maior, inteiro para
-  `duinë`, `-` em `duinë` e diferença entre instantes (modular, §22.3).
+  `duinë`, `-` em `duinë` e diferença entre instantes (modular, §22.4).
 - **Sem otimizações.** O cálculo de constantes já vem da análise semântica. Nenhuma outra
   transformação é feita, então cada verificação da norma aparece na representação.

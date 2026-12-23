@@ -1,0 +1,13 @@
+// né_cava com heco cava, e curto-circuito: a divisão só acontece se divisor for diferente de zero.
+hauda cava {
+    leper_car led = leper(13) : dammë;
+}
+canat divisor = 0;
+minya cava {}
+vola cava {
+    né_cava divisor != 0 ye 10 / divisor > 3 cava {
+        ela car_duimë duimë han led;
+    } heco cava {
+        ela car_duimë dammë han led;
+    }
+}

@@ -20,12 +20,14 @@ src/main/java/br/edu/iff/telerin/
     EstrategiaErros.java  mensagens de erro sintático em português
     ArvoreSintatica.java  imprime a árvore sintática
     ast/                  nós da árvore sintática abstrata (docs/ast_nos.md)
+    ri/                   representação para geração de código e a tradução da AST (docs/representacao.md)
     semantica/            análise semântica: tipos, símbolos, escopos e passadas (docs/regras_semanticas.md)
 src/main/resources/exemplo.tel   exemplo usado sem argumentos
 testes/lexico/            testes da análise léxica
 testes/sintatico/         testes da análise sintática
 testes/semantico/         testes da análise semântica
 testes/ast/               exemplos da AST com a saída esperada
+testes/ri/                exemplos da representação com a saída esperada
 ```
 
 ## Compilar e executar
@@ -40,6 +42,7 @@ java -jar target/telerin.jar --lisp testes/sintatico/validos/03_funcoes.tel     
 java -jar target/telerin.jar --tokens testes/lexico/validos/01_programa_ola.tel # só os tokens
 java -jar target/telerin.jar --ast testes/ast/01_precedencia.tel                 # AST com posições
 java -jar target/telerin.jar --simbolos testes/semantico/validos/03_funcoes.tel # tabela de símbolos
+java -jar target/telerin.jar --ri testes/ri/05_ordem_de_avaliacao.tel            # representação para geração de código
 sh testes/sintatico/rodar.sh                                                     # todos os testes sintáticos
 sh testes/semantico/rodar.sh                                                     # todos os testes semânticos
 ```
@@ -86,3 +89,16 @@ Variavel a: canat @5:5
 | `(1 + 2) * 3` | a soma passa a ser filha da multiplicação; os parênteses não geram nó |
 
 Cada nó guarda a linha e a coluna do seu primeiro token (`@linha:coluna`), e a operação binária guarda também a do operador, para os diagnósticos. Os tipos de nós estão em `docs/ast_nos.md`; os exemplos da seção 23.3 (precedência, laço e função com chamada), em `testes/ast/`.
+
+## Representação para geração de código
+
+Depois da análise semântica, o compilador reescreve o programa como uma sequência de passos simples, com nomes resolvidos, constantes calculadas e a ordem de avaliação explícita (`--ri`). Em `canat antes = g + muda();`, `g` precisa ser lido antes da chamada que o altera, e C++ não garante essa ordem dentro de uma expressão:
+
+```text
+%1: canat = copia g
+%2: canat = chama muda()
+%3: canat = %1 + %2 ou I-RANGE @12:21
+antes: canat = %3
+```
+
+`ou I-RANGE @12:21` diz qual falha de execução a operação pode provocar e a posição informada nela. O formato completo está em `docs/representacao.md`.

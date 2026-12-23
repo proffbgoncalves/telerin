@@ -1,0 +1,10 @@
+// Expressão com precedência, constante calculada na compilação e conversão conferida.
+hauda cava {}
+glanna canat FATOR = 2 * 5;
+canat base = 7;
+minya cava {}
+vola cava {
+    canat total = base + 2 * FATOR - base % 3; // 2 * FATOR já é o valor 20
+    canat_min menor = canat_min(total);
+    duinë metade = duinë(total) / 2.0;
+}

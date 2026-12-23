@@ -1,0 +1,12 @@
+// mapa lê a serial uma vez; o byte só existe no ramo em que chegou um valor.
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    né_cava mapa han recebido cava {
+        ela pet_min recebido;
+    } heco cava {
+        ela pet_lanca "vazio";
+    }
+}

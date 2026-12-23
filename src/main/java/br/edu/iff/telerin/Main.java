@@ -1,6 +1,8 @@
 package br.edu.iff.telerin;
 
 import br.edu.iff.telerin.ast.Programa;
+import br.edu.iff.telerin.ri.ImpressoraRi;
+import br.edu.iff.telerin.ri.Tradutor;
 import br.edu.iff.telerin.semantica.AnalisadorSemantico;
 import br.edu.iff.telerin.semantica.ResultadoSemantico;
 import java.io.FileDescriptor;
@@ -31,7 +33,8 @@ public final class Main {
         SINTATICO("--sintatico"), // até o parser; imprime a árvore
         LISP("--lisp"),          // até o parser; árvore em uma linha
         AST("--ast"),            // até a construção da AST
-        SIMBOLOS("--simbolos");  // até a semântica; imprime a tabela de símbolos
+        SIMBOLOS("--simbolos"),  // até a semântica; imprime a tabela de símbolos
+        RI("--ri");              // até a representação para geração de código; imprime as instruções
 
         private final String opcao;
 
@@ -96,7 +99,7 @@ public final class Main {
             case SINTATICO -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore.get());
             case LISP -> saida.println(arvore.get().toStringTree(analise.parser()));
             case AST -> new ImpressoraAst(saida).imprimir(ConstrutorAst.construir(arvore.get()));
-            case COMPLETO, SIMBOLOS -> {
+            case COMPLETO, SIMBOLOS, RI -> {
                 return analisarSemantica(modo, analise, arvore.get(), saida, erros);
             }
             case TOKENS -> throw new IllegalStateException("--tokens não chega ao parser");
@@ -114,10 +117,10 @@ public final class Main {
             erros.printf("%d erro(s) semântico(s) em %s%n", resultado.problemas().size(), analise.nome());
             return 1;
         }
-        if (modo == Modo.SIMBOLOS) {
-            new TabelaDeSimbolos(programa, resultado.nomes()).imprimir(saida);
-        } else {
-            new ArvoreSintatica(analise.parser(), saida).imprimir(arvore);
+        switch (modo) {
+            case SIMBOLOS -> new TabelaDeSimbolos(programa, resultado.nomes()).imprimir(saida);
+            case RI -> new ImpressoraRi(saida).imprimir(Tradutor.traduzir(programa, resultado));
+            default -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore);
         }
         return 0;
     }
@@ -127,7 +130,7 @@ public final class Main {
     }
 
     private static int uso(PrintStream erros) {
-        erros.println("uso: Main [--tokens | --sintatico | --lisp | --ast | --simbolos] [arquivo.tel]");
+        erros.println("uso: Main [--tokens | --sintatico | --lisp | --ast | --simbolos | --ri] [arquivo.tel]");
         return 2;
     }
 

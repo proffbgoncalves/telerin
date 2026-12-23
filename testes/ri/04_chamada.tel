@@ -1,0 +1,16 @@
+// Chamada de função dentro de expressão e de procedimento como comando.
+hauda cava {
+    leper_car led = leper(13) : dammë;
+}
+car canat somar(canat a, canat b) cava {
+    auta a + b;
+}
+car aba_car acender(leper_car saida, [canat; 2] tempos) cava {
+    ela car_duimë duimë han saida;
+    ela lúmë_dammë lúmë(1, 2);
+}
+minya cava {}
+vola cava {
+    canat total = somar(1, somar(2, 3));
+    ela acender(led, [total, 4]);
+}

@@ -1,0 +1,14 @@
+recurso led: leper_car = leper(13) : dammë
+função somar(a: canat, b: canat): canat
+  %1: canat = a + b ou I-RANGE @6:12
+  retorna %1
+função acender(saida: leper_car, tempos: [canat; 2]): aba_car
+  digital saida := duimë
+  espera 500ms
+minya
+vola
+  %1: canat = chama somar(2, 3)
+  %2: canat = chama somar(1, %1)
+  total: canat = %2
+  %3: [canat; 2] = [total, 4]
+  chama acender(led, %3)

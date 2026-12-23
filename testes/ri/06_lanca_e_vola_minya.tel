@@ -1,0 +1,19 @@
+// lanca e vola_minya valem para o laço mais interno. Em vola_delia, vola_minya ainda executa a
+// atualização; dentro de car_heco, lanca encerra o laço, não a seleção.
+hauda cava {}
+minya cava {}
+vola cava {
+    vola_delia (canat i = 0; i < 9; i = i + 1) cava {
+        né_cava i == 2 cava {
+            vola_minya;
+        }
+        vola_né né cava {
+            lanca;
+        }
+        car_heco i cava {
+            car_min 5 cava {
+                lanca;
+            }
+        }
+    }
+}
