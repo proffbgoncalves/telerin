@@ -1,0 +1,12 @@
+// Esperado: erro semântico na linha 4: Nem todos os caminhos retornam: sinal
+// Objetivo: função com resultado cujo né_cava sem heco não garante o retorno (seção 22.6).
+hauda cava {}
+car canat sinal(canat x) cava {
+    né_cava x > 0 cava {
+        auta 1;
+    }
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

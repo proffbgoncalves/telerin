@@ -1,5 +1,8 @@
 package br.edu.iff.telerin;
 
+import br.edu.iff.telerin.ast.Programa;
+import br.edu.iff.telerin.semantica.AnalisadorSemantico;
+import br.edu.iff.telerin.semantica.ResultadoSemantico;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -23,10 +26,12 @@ public final class Main {
     private static final String EXEMPLO = "/exemplo.tel";
 
     private enum Modo {
-        ARVORE(""),
-        LISP("--lisp"),
-        TOKENS("--tokens"),
-        AST("--ast");
+        COMPLETO(""),            // até a semântica; imprime a árvore do parser
+        TOKENS("--tokens"),      // só o lexer
+        SINTATICO("--sintatico"), // até o parser; imprime a árvore
+        LISP("--lisp"),          // até o parser; árvore em uma linha
+        AST("--ast"),            // até a construção da AST
+        SIMBOLOS("--simbolos");  // até a semântica; imprime a tabela de símbolos
 
         private final String opcao;
 
@@ -49,12 +54,12 @@ public final class Main {
 
     // 0: sem erros; 1: erro de leitura ou do programa Telerin; 2: uso incorreto.
     static int executar(String[] args, PrintStream saida, PrintStream erros) {
-        Modo modo = Modo.ARVORE;
+        Modo modo = Modo.COMPLETO;
         String caminho = null;
         for (String arg : args) {
             if (arg.startsWith("--")) {
                 Optional<Modo> pedido = modoDe(arg);
-                if (pedido.isEmpty() || modo != Modo.ARVORE) {
+                if (pedido.isEmpty() || modo != Modo.COMPLETO) {
                     return uso(erros);
                 }
                 modo = pedido.get();
@@ -73,10 +78,10 @@ public final class Main {
             erros.printf("%s: erro de leitura: %s%n", nome, e.getMessage());
             return 1;
         }
-        return analisar(modo, new AnaliseSintatica(fonte, nome, erros), saida);
+        return analisar(modo, new AnaliseSintatica(fonte, nome, erros), saida, erros);
     }
 
-    private static int analisar(Modo modo, AnaliseSintatica analise, PrintStream saida) {
+    private static int analisar(Modo modo, AnaliseSintatica analise, PrintStream saida, PrintStream erros) {
         if (modo == Modo.TOKENS) {
             imprimirTokens(analise.tokens(), saida);
             if (analise.errosLexicos() == 0) {
@@ -88,10 +93,31 @@ public final class Main {
             return 1;
         }
         switch (modo) {
-            case ARVORE -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore.get());
+            case SINTATICO -> new ArvoreSintatica(analise.parser(), saida).imprimir(arvore.get());
             case LISP -> saida.println(arvore.get().toStringTree(analise.parser()));
             case AST -> new ImpressoraAst(saida).imprimir(ConstrutorAst.construir(arvore.get()));
+            case COMPLETO, SIMBOLOS -> {
+                return analisarSemantica(modo, analise, arvore.get(), saida, erros);
+            }
             case TOKENS -> throw new IllegalStateException("--tokens não chega ao parser");
+        }
+        return 0;
+    }
+
+    // Com erro semântico, nada sai em 'saida': o programa inválido não produz resultado utilizável.
+    private static int analisarSemantica(Modo modo, AnaliseSintatica analise,
+            TelerinParser.ProgramaContext arvore, PrintStream saida, PrintStream erros) {
+        Programa programa = ConstrutorAst.construir(arvore);
+        ResultadoSemantico resultado = AnalisadorSemantico.analisar(programa);
+        if (!resultado.semErros()) {
+            resultado.problemas().forEach(problema -> erros.println(problema.formatar(analise.nome())));
+            erros.printf("%d erro(s) semântico(s) em %s%n", resultado.problemas().size(), analise.nome());
+            return 1;
+        }
+        if (modo == Modo.SIMBOLOS) {
+            new TabelaDeSimbolos(programa, resultado.nomes()).imprimir(saida);
+        } else {
+            new ArvoreSintatica(analise.parser(), saida).imprimir(arvore);
         }
         return 0;
     }
@@ -101,7 +127,7 @@ public final class Main {
     }
 
     private static int uso(PrintStream erros) {
-        erros.println("uso: Main [--tokens | --lisp | --ast] [arquivo.tel]");
+        erros.println("uso: Main [--tokens | --sintatico | --lisp | --ast | --simbolos] [arquivo.tel]");
         return 2;
     }
 

@@ -34,6 +34,10 @@ public final class AnaliseSintatica {
         this.parser = new TelerinParser(this.tokens);
     }
 
+    public String nome() {
+        return this.nome;
+    }
+
     public CommonTokenStream tokens() {
         return this.tokens;
     }

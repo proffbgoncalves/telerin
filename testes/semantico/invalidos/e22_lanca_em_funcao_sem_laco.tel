@@ -1,0 +1,10 @@
+// Esperado: erro semântico na linha 5: lanca fora de laço
+// Objetivo: lanca dentro de função sem laço local (seção 22.8).
+hauda cava {}
+car aba_car f() cava {
+    lanca;
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

@@ -1,0 +1,13 @@
+// Esperado: erro semântico na linha 8: Recursão proibida: a -> b -> a
+// Objetivo: recursão indireta entre duas funções (seção 22.8).
+hauda cava {}
+car canat a() cava {
+    auta b();
+}
+car canat b() cava {
+    auta a();
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

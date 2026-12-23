@@ -1,0 +1,11 @@
+// Esperado: erro semântico na linha 10: Tipos incompatíveis: esperado duimë_dammë recebido né_lambë
+// Objetivo: ela car_duimë né han led; (seção 26.3).
+hauda cava {
+    leper_car led = leper(13) : dammë;
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    ela car_duimë né han led;
+}

@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 8: Largura inválida: 7
+// Objetivo: canat_min<7> valor = 1; (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    canat_min<7> valor = 1;
+}

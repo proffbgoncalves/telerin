@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 6: Instante global lido antes de ser inicializado: inicio
+// Objetivo: instante global lido antes de inicializado (seção 22.8).
+hauda cava {}
+lúmë<lúmë_min> inicio;
+minya cava {
+    lúmë d = lúmë_min - inicio;
+    inicio = lúmë_min;
+}
+vola cava {}

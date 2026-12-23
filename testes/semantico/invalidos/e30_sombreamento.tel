@@ -1,0 +1,10 @@
+// Esperado: erro semântico na linha 9: Sombreamento proibido: valor
+// Objetivo: declaração local repete nome visível (seção 22.2).
+hauda cava {}
+glanna canat valor = 2;
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    canat valor = 1;
+}

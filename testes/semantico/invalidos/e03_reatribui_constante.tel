@@ -1,0 +1,10 @@
+// Esperado: erro semântico na linha 9: Não é gravável: limite
+// Objetivo: constante reatribuída (seção 26.3).
+hauda cava {}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {
+    glanna canat_min limite = 3;
+    limite = 4;
+}

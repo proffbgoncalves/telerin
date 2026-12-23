@@ -1,0 +1,9 @@
+// Esperado: erro semântico na linha 4: Valor inicial obrigatório: led
+// Objetivo: saída digital sem valor inicial (seção 22.8).
+hauda cava {
+    leper_car led = leper(13);
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}

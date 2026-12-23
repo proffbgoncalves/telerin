@@ -1,0 +1,10 @@
+// Esperado: erro semântico na linha 5: Conflito de pino físico 54: b usa o mesmo pino de a
+// Objetivo: leper(54) e leper_duinë(0) no mesmo pino físico (seção 22.8).
+hauda cava {
+    leper_mapa a = leper(54);
+    duinë_mapa b = leper_duinë(0);
+}
+minya cava {
+    minya_lambë 9600;
+}
+vola cava {}
